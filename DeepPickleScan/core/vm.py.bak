@@ -1,0 +1,284 @@
+# core/vm.py (V1.5 最终稳定版 - 修复 Fickling 崩溃 Bug)
+
+from .sim_env import init_simulation_env, MockObject
+# 引入规则库，进行黑名单检查
+from analysis.rules import SecurityPolicy
+
+
+class TaintedObject:
+    """
+    污点包装对象
+    用于在虚拟栈中传递数据，同时携带污点状态(is_tainted)和来源信息(source_info)。
+    """
+
+    def __init__(self, value, is_tainted=True, source_info="Unknown"):
+        self.value = value
+        self.is_tainted = is_tainted
+        self.source_info = source_info
+
+    def __repr__(self):
+        # 打印格式：[T] 代表污点(Tainted), [C] 代表干净(Clean)
+        tag = "[T]" if self.is_tainted else "[C]"
+        val_str = repr(self.value)
+        # 截断过长的字符串，防止日志刷屏
+        if len(val_str) > 50: val_str = val_str[:50] + "..."
+        return f"{tag} {val_str}"
+
+
+class VirtualMachine:
+    """
+    虚拟栈模拟器 (Virtual Machine)
+    核心职责：
+    1. 模拟 Pickle 的堆栈操作 (PUSH, POP, TUPLE, REDUCE...)
+    2. 追踪数据流中的污点传播 (Taint Propagation)
+    3. 在危险操作发生时 (Sink) 触发警报
+    """
+
+    def __init__(self):
+        self.stack = []
+        self.memo = {}  # 模拟内存存储
+        self.env = init_simulation_env()  # 加载模拟环境知识库
+
+        # 这是一个特殊的标记对象，用于 MARK 指令
+        self.mark_sentinel = object()
+
+        # 扫描结果容器，用于 main.py 生成报告
+        self.scan_result = {"is_dangerous": False, "sink": None, "detail": None}
+
+        # 指令分发表
+        self.dispatch_table = {
+            # 数据加载
+            'GLOBAL': self.handle_global,
+            'BINUNICODE': self.handle_tainted_data,
+            'SHORT_BINSTRING': self.handle_tainted_data,
+            'BININT': self.handle_clean_data,
+            'BININT1': self.handle_clean_data,
+            'BININT2': self.handle_clean_data,
+            'NONE': self.handle_clean_data,
+
+            # 存储管理
+            'BINPUT': self.handle_binput,
+            'BINGET': self.handle_binget,
+            'POP': self.handle_pop,
+
+            # 元组与构建
+            'MARK': self.handle_mark,  # 压入标记
+            'TUPLE': self.handle_tuple_variable,  # 打包直到标记
+            'TUPLE1': lambda a: self.handle_tuple_fixed(1),
+            'TUPLE2': lambda a: self.handle_tuple_fixed(2),
+            'TUPLE3': lambda a: self.handle_tuple_fixed(3),
+
+            # 执行
+            'REDUCE': self.handle_reduce,
+            'STACK_GLOBAL': self.handle_stack_global,  # 支持 Fickling 的关键指令
+        }
+
+    def run(self, ops):
+        """执行指令流"""
+        print("\n[*] 启动智能污点分析引擎...")
+        for i, op in enumerate(ops):
+            name = op['name']
+            arg = op['arg']
+            self.trace(i, name, arg)
+
+            handler = self.dispatch_table.get(name)
+            if handler:
+                try:
+                    handler(arg)
+                except Exception as e:
+                    # 遇到无法处理的指令，打印错误但不崩溃，确保分析继续
+                    # 在调试阶段可以取消注释下面这行查看详情
+                    # print(f"    [-] Warning: {e}")
+                    pass
+        return self.scan_result
+
+    def trace(self, i, name, arg):
+        """打印调试堆栈信息"""
+        if self.stack:
+            # 如果栈顶是特殊的 MARK 标记，特殊显示
+            if self.stack[-1] is self.mark_sentinel:
+                stack_preview = "<MARK>"
+            else:
+                stack_preview = str(self.stack[-1])
+        else:
+            stack_preview = "<empty>"
+
+        if len(stack_preview) > 80: stack_preview = stack_preview[:80] + "..."
+        print(f"[{i}] {name:15} | Top: {stack_preview}")
+
+    # ==========================
+    #      核心指令处理逻辑
+    # ==========================
+
+    def handle_mark(self, arg):
+        """处理 MARK 指令：压入一个哨兵对象"""
+        self.stack.append(self.mark_sentinel)
+
+    def handle_tuple_variable(self, arg):
+        """
+        处理 TUPLE 指令 (变长元组)
+        逻辑：不断弹出栈顶元素，直到遇到 MARK 标记，然后把它们打包成元组。
+        """
+        items = []
+        while self.stack:
+            item = self.stack.pop()
+            if item is self.mark_sentinel:
+                break
+            items.insert(0, item)
+
+        # 污点传播：只要元素里有脏的，元组就是脏的
+        # 使用 isinstance 保护，防止非 TaintedObject 报错
+        is_tainted = any(i.is_tainted for i in items if isinstance(i, TaintedObject))
+        self.stack.append(TaintedObject(tuple(items), is_tainted=is_tainted))
+
+    def handle_tuple_fixed(self, count):
+        """处理定长元组 (TUPLE1, TUPLE2...)"""
+        items = []
+        for _ in range(count):
+            if self.stack: items.insert(0, self.stack.pop())
+
+        is_tainted = any(i.is_tainted for i in items if isinstance(i, TaintedObject))
+        self.stack.append(TaintedObject(tuple(items), is_tainted=is_tainted))
+
+    def handle_reduce(self, arg):
+        """处理函数调用 (REDUCE)"""
+        if len(self.stack) < 2: return
+
+        args_obj = self.stack.pop()  # 参数元组
+        func_obj = self.stack.pop()  # 函数对象
+
+        # [修复] 安全获取函数对象的值
+        # 如果 func_obj 是 TaintedObject，取 .value；如果是原生对象(如dict)，直接使用
+        target_func = func_obj.value if hasattr(func_obj, 'value') else func_obj
+
+        func_name = str(target_func)
+
+        print(f"    [?] 尝试执行: {func_name}")
+
+        # 1. 检查 MockObject 自身的危险标记 (针对反射还原出的对象)
+        if isinstance(target_func, MockObject) and target_func.is_dangerous:
+            self.trigger_alarm(str(target_func), args_obj)
+
+        # 2. 检查函数名是否在黑名单 (调用 analysis/rules.py)
+        # 这里会捕获 timeit.timeit, os.system 等
+        if isinstance(target_func, str):
+            if SecurityPolicy.is_sink(target_func):
+                self.trigger_alarm(target_func, args_obj)
+
+        # 3. 模拟执行：getattr
+        if "getattr" in str(func_name):
+            self.do_getattr(args_obj)
+            return
+
+        # 4. 模拟执行：MockObject 的返回值 (如 sys.modules.get)
+        if isinstance(target_func, MockObject) and target_func.return_val:
+            res = target_func.return_val
+            print(f"    [+] 模拟执行成功: {target_func.name} -> 返回 {res}")
+            self.stack.append(TaintedObject(res, is_tainted=False))
+            return
+
+        # 5. 默认行为：压入一个未知的 Result
+        self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True))
+
+    def handle_stack_global(self, arg):
+        """处理 STACK_GLOBAL (针对 Fickling 攻击) - 修复版"""
+        # 栈顶分别是：模块名, 类名
+        if len(self.stack) < 2: return
+
+        name_obj = self.stack.pop()
+        module_obj = self.stack.pop()
+
+        # [修复] 安全解包
+        # 防止 Fickling 在栈上放置非 TaintedObject 对象导致崩溃
+        try:
+            name_val = name_obj.value if hasattr(name_obj, 'value') else str(name_obj)
+            module_val = module_obj.value if hasattr(module_obj, 'value') else str(module_obj)
+        except Exception:
+            name_val = "UNKNOWN"
+            module_val = "UNKNOWN"
+
+        # 拼接出完整函数名，例如 "os.system"
+        func_name = f"{module_val}.{name_val}"
+
+        # 放入栈中，等待下一步 REDUCE 调用
+        self.stack.append(TaintedObject(func_name, is_tainted=False))
+
+    # ==========================
+    #      辅助逻辑
+    # ==========================
+
+    def do_getattr(self, args_obj):
+        """处理反射调用"""
+        if not isinstance(args_obj.value, tuple) or len(args_obj.value) < 2:
+            self.stack.append(TaintedObject("Result(getattr-err)", is_tainted=True))
+            return
+
+        target_wrapper = args_obj.value[0]
+        attr_wrapper = args_obj.value[1]
+
+        # 解包
+        target = target_wrapper.value if isinstance(target_wrapper, TaintedObject) else target_wrapper
+        attr = attr_wrapper.value if isinstance(attr_wrapper, TaintedObject) else attr_wrapper
+
+        # 在模拟环境中查找
+        if isinstance(target, MockObject):
+            if attr in target.attributes:
+                res = target.attributes[attr]
+                print(f"    [+] 语义分析成功：从 {target.name} 提取出 -> {res}")
+                self.stack.append(TaintedObject(res, is_tainted=False))
+                return
+
+        self.stack.append(TaintedObject(f"Result(getattr({attr}))", is_tainted=True))
+
+    def handle_global(self, arg):
+        """处理 GLOBAL 指令"""
+        if isinstance(arg, str):
+            if '\n' in arg:
+                module, name = arg.split('\n', 1)
+            elif ' ' in arg:
+                module, name = arg.split(' ', 1)
+            else:
+                module, name = None, arg
+        else:
+            module, name = None, str(arg)
+
+        if module: module = module.strip()
+        if name: name = name.strip()
+
+        # 查模拟环境
+        if module in self.env:
+            mod_obj = self.env[module]
+            if name in mod_obj.attributes:
+                print(f"    [+] 识别环境对象: {module}.{name}")
+                self.stack.append(TaintedObject(mod_obj.attributes[name], is_tainted=False))
+                return
+
+        func_name = f"{module}.{name}" if module else name
+        self.stack.append(TaintedObject(func_name, is_tainted=False))
+
+    def trigger_alarm(self, func_name, args):
+        self.scan_result["is_dangerous"] = True
+        self.scan_result["sink"] = func_name
+        # 简单的参数序列化，防止换行符破坏日志
+        try:
+            arg_str = str(args.value).replace('\n', ' ').replace('\r', '')
+        except:
+            arg_str = "Unknown Args"
+        self.scan_result["detail"] = arg_str[:100]
+        print(f"\n    [!!!] 警报：检测到危险函数执行！")
+        print(f"    [!!!] Sink: {func_name}")
+
+    def handle_tainted_data(self, arg):
+        self.stack.append(TaintedObject(arg, is_tainted=True, source_info="PickleInput"))
+
+    def handle_clean_data(self, arg):
+        self.stack.append(TaintedObject(arg, is_tainted=False))
+
+    def handle_binput(self, arg):
+        if self.stack: self.memo[arg] = self.stack[-1]
+
+    def handle_binget(self, arg):
+        if arg in self.memo: self.stack.append(self.memo[arg])
+
+    def handle_pop(self, arg):
+        if self.stack: self.stack.pop()

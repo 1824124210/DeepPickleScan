@@ -1,0 +1,1 @@
+Please download all 6 parts of the multi-part archive (dataset.7z.001 to dataset.7z.006) from Zenodo (https://doi.org/10.5281/zenodo.19447578). After extracting the archive, please place all extracted benign samples into the benign directory and all malicious samples into the malicious directory before running the evaluation.
