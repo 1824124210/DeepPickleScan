@@ -20,12 +20,14 @@ class UnknownValue:
 
 
 class TaintedObject:
-    def __init__(self, value, is_tainted=True, source_info="Unknown", resolution="resolved", opaque=False):
+    def __init__(self, value, is_tainted=True, source_info="Unknown", resolution="resolved",
+                 opaque=False, unknown_id=None):
         self.value = value
         self.is_tainted = is_tainted
         self.source_info = source_info
         self.resolution = resolution
         self.opaque = opaque
+        self.unknown_id = unknown_id
         self.taint_chain = []
 
     def __repr__(self):
@@ -72,6 +74,13 @@ class VirtualMachine:
         self.status_detail = None
         self.stopped_early = False
         self.current_op = None
+
+        # 显式未解决项：只有被证明解决时才解除；诊断历史单独保存
+        self.pending_unknowns = {}
+        self.resolved_unknowns = []
+        self.resolved_reason_codes = []
+        self.blocking = {}
+        self.unknown_seq = 0
 
         self.dispatch_table = {
             'PROTO': self.handle_noop,
@@ -188,15 +197,60 @@ class VirtualMachine:
         if module_name:
             self.unsupported_modules.append(str(module_name))
 
+    def _recompute_status(self):
+        if not self.blocking:
+            self.analysis_status = "complete"
+            return
+        worst = "complete"
+        for status in self.blocking.values():
+            if self._STATUS_ORDER[status] > self._STATUS_ORDER[worst]:
+                worst = status
+        self.analysis_status = worst
+
     def _mark(self, status, code, detail=None):
-        if self._STATUS_ORDER[status] > self._STATUS_ORDER[self.analysis_status]:
-            self.analysis_status = status
-            self.status_detail = detail
         if code:
+            current = self.blocking.get(code)
+            if current is None or self._STATUS_ORDER[status] > self._STATUS_ORDER[current]:
+                self.blocking[code] = status
             self._record_reason(code, detail)
+        elif self._STATUS_ORDER[status] > self._STATUS_ORDER[self.analysis_status]:
+            self.analysis_status = status
         if detail:
+            self.status_detail = detail
             if len(self.unknowns) < 200:
                 self.unknowns.append({"status": status, "code": code, "detail": str(detail)[:300]})
+        self._recompute_status()
+
+    def _open_unknown(self, code, detail):
+        self.unknown_seq += 1
+        token = "u%d" % self.unknown_seq
+        op = self.current_op or {}
+        self.pending_unknowns[token] = {
+            "code": code, "detail": str(detail), "opcode": op.get("name"), "pos": op.get("pos"),
+        }
+        self.blocking[code] = "incomplete"
+        self._record_reason(code, detail)
+        if len(self.unknowns) < 200:
+            self.unknowns.append({"status": "incomplete", "code": code, "detail": str(detail)[:300]})
+        self._recompute_status()
+        return token
+
+    def _resolve_unknown(self, token, how):
+        info = self.pending_unknowns.pop(token, None)
+        if info is None:
+            return False
+        self.resolved_unknowns.append({
+            "code": info["code"], "detail": info["detail"], "opcode": info["opcode"],
+            "pos": info["pos"], "resolved_by": how,
+        })
+        if not any(item["code"] == info["code"] for item in self.pending_unknowns.values()):
+            self.blocking.pop(info["code"], None)
+            if info["code"] in self.reason_codes:
+                self.reason_codes.remove(info["code"])
+            if info["code"] not in self.resolved_reason_codes:
+                self.resolved_reason_codes.append(info["code"])
+        self._recompute_status()
+        return True
 
     def _add_finding(self, sink, args, opcode=None, pos=None):
         detail = self._safe_detail(args)
@@ -285,6 +339,9 @@ class VirtualMachine:
         self.scan_result["status_detail"] = self.status_detail
         self.scan_result["findings"] = list(self.findings)
         self.scan_result["unknowns"] = list(self.unknowns)
+        self.scan_result["pending_unknowns"] = list(self.pending_unknowns.values())
+        self.scan_result["resolved_unknowns"] = list(self.resolved_unknowns)
+        self.scan_result["resolved_reason_codes"] = list(self.resolved_reason_codes)
         self.scan_result["stopped_early"] = self.stopped_early
         self.scan_result["reason_code"] = self.reason_codes[0] if self.reason_codes else None
         self.scan_result["unsupported_module"] = self.unsupported_modules[0] if self.unsupported_modules else None
@@ -345,8 +402,8 @@ class VirtualMachine:
 
         self._record_kb_miss(module_val)
         func_name = f"{module_val}.{name_val}"
-        self._mark("incomplete", "UNRESOLVED_GLOBAL", func_name)
-        self.stack.append(TaintedObject(func_name, is_tainted=False, resolution="unresolved"))
+        token = self._open_unknown("UNRESOLVED_GLOBAL", func_name)
+        self.stack.append(TaintedObject(func_name, is_tainted=False, resolution="unresolved", unknown_id=token))
 
     def handle_global(self, arg):
         if isinstance(arg, str):
@@ -372,8 +429,8 @@ class VirtualMachine:
         if module is not None:
             self._record_kb_miss(module)
         func_name = f"{module}.{name}" if module else name
-        self._mark("incomplete", "UNRESOLVED_GLOBAL", func_name)
-        self.stack.append(TaintedObject(func_name, is_tainted=False, resolution="unresolved"))
+        token = self._open_unknown("UNRESOLVED_GLOBAL", func_name)
+        self.stack.append(TaintedObject(func_name, is_tainted=False, resolution="unresolved", unknown_id=token))
 
     _SAFE_CTORS = {
         'collections.OrderedDict': dict,
@@ -444,13 +501,15 @@ class VirtualMachine:
                 self._record_reason("TAINT_BLOCKED", str(target_func))
         else:
             self._record_reason("REDUCE_NON_SINK", str(target_func))
+            constructed = self._try_construct(target_func, args_obj)
+            if constructed is not None:
+                token = getattr(func_obj, "unknown_id", None)
+                if token is not None:
+                    self._resolve_unknown(token, "constructor:%s" % str(target_func))
+                self.stack.append(constructed)
+                return
             if unresolved:
                 self._mark("incomplete", "UNRESOLVED_CALL_TARGET", str(target_func))
-
-        constructed = self._try_construct(target_func, args_obj)
-        if constructed is not None:
-            self.stack.append(constructed)
-            return
 
         func_str = str(target_func)
         if "getattr" in func_str:

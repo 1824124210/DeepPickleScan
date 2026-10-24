@@ -57,6 +57,8 @@ def empty_meta():
         "member": None,
         "status_detail": None,
         "terminated_early": False,
+        "resolved_reasons": [],
+        "pending_unknowns_count": 0,
     }
 
 
@@ -86,6 +88,8 @@ def scan_bytes_with_ours(data, member, meta):
             meta["reason_codes"].append(code)
     meta["findings"].extend(result.get("findings", []))
     meta["unknowns"].extend(result.get("unknowns", []))
+    meta["resolved_reasons"].extend(result.get("resolved_reason_codes", []))
+    meta["pending_unknowns_count"] += len(result.get("pending_unknowns", []))
     meta["duration_s"] += time.time() - start
     meta["parse_stop_offset"] = parser.stop_offset
     meta["trailing_bytes"] = parser.trailing_len
@@ -245,6 +249,8 @@ def main():
             "findings": json.dumps(meta_ours["findings"], ensure_ascii=False),
             "unknowns_count": len(meta_ours["unknowns"]),
             "unknowns": json.dumps(meta_ours["unknowns"][:20], ensure_ascii=False),
+            "resolved_reasons": "|".join(dict.fromkeys(meta_ours["resolved_reasons"])),
+            "pending_unknowns_count": meta_ours["pending_unknowns_count"],
             "duration_s": "%.4f" % meta_ours["duration_s"],
             "scan_timeout_s": SCAN_TIMEOUT,
             "parse_stop_offset": meta_ours["parse_stop_offset"],
@@ -288,7 +294,8 @@ def main():
         writer = csv.DictWriter(f, fieldnames=[
             "filename", "label", "Ours", "PickleScan", "Keyword",
             "analysis_status", "reason_codes", "findings_count", "findings",
-            "unknowns_count", "unknowns", "duration_s", "scan_timeout_s",
+            "unknowns_count", "unknowns", "resolved_reasons", "pending_unknowns_count",
+            "duration_s", "scan_timeout_s",
             "parse_stop_offset", "trailing_bytes", "op_count", "member",
             "status_detail", "admission_policy", "admission_decision"
         ])
