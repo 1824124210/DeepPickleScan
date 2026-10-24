@@ -57,6 +57,13 @@ class VirtualMachine:
             'BININT2': self.handle_clean_data,
             'INT': self.handle_clean_data,
             'LONG': self.handle_clean_data,
+            'LONG1': self.handle_long1,
+            'LONG4': self.handle_long1,
+            'BINFLOAT': self.handle_float,
+            'FLOAT': self.handle_float,
+            'LONG_BINPUT': self.handle_long_binput,
+            'LONG_BINGET': self.handle_long_binget,
+            'BINPERSID': self.handle_binpersid,
             'NONE': self.handle_clean_data,
             'BINPUT': self.handle_binput,
             'BINGET': self.handle_binget,
@@ -71,6 +78,22 @@ class VirtualMachine:
             'TUPLE3': lambda a: self.handle_tuple_fixed(3),
             'LIST': self.handle_list,
             'DICT': self.handle_dict,
+            'EMPTY_DICT': self.handle_empty_dict,
+            'EMPTY_LIST': self.handle_empty_list,
+            'EMPTY_TUPLE': self.handle_empty_tuple,
+            'NEWTRUE': self.handle_newtrue,
+            'NEWFALSE': self.handle_newfalse,
+            'BINBYTES': self.handle_tainted_bytes,
+            'SHORT_BINBYTES': self.handle_tainted_bytes,
+            'NEWOBJ': self.handle_newobj,
+            'BUILD': self.handle_build,
+            'SETITEM': self.handle_setitem,
+            'SETITEMS': self.handle_setitems,
+            'APPEND': self.handle_append,
+            'APPENDS': self.handle_appends,
+            'INST': self.handle_inst,
+            'GET': self.handle_get,
+            'PUT': self.handle_put,
             'REDUCE': self.handle_reduce,
             'STOP': self.handle_stop
         }
@@ -257,6 +280,180 @@ class VirtualMachine:
         except:
             pass
         self.stack.append(TaintedObject("Result(getattr)", is_tainted=True))
+
+    # ===== Pickle 容器与对象指令 =====
+    def _pop_mark_items(self):
+        items = []
+        while self.stack:
+            item = self.stack.pop()
+            if item is self.mark_sentinel:
+                break
+            items.insert(0, item)
+        return items
+
+    def handle_empty_dict(self, arg):
+        self.stack.append(TaintedObject({}, is_tainted=False))
+
+    def handle_empty_list(self, arg):
+        self.stack.append(TaintedObject([], is_tainted=False))
+
+    def handle_empty_tuple(self, arg):
+        self.stack.append(TaintedObject((), is_tainted=False))
+
+    def handle_newtrue(self, arg):
+        self.stack.append(TaintedObject(True, is_tainted=False))
+
+    def handle_newfalse(self, arg):
+        self.stack.append(TaintedObject(False, is_tainted=False))
+
+    def handle_tainted_bytes(self, arg):
+        self.stack.append(TaintedObject(arg, is_tainted=True, source_info="PickleInput"))
+
+    def handle_long1(self, arg):
+        if isinstance(arg, (bytes, bytearray)):
+            value = int.from_bytes(arg, 'little', signed=True)
+        else:
+            value = int(arg)
+        self.stack.append(TaintedObject(value, is_tainted=False))
+
+    def handle_float(self, arg):
+        self.stack.append(TaintedObject(float(arg), is_tainted=False))
+
+    def handle_long_binput(self, arg):
+        if self.stack:
+            self.memo[str(arg)] = self.stack[-1]
+
+    def handle_long_binget(self, arg):
+        key = str(arg)
+        if key in self.memo:
+            self.stack.append(self.memo[key])
+        else:
+            self.stack.append(TaintedObject("Unresolved_Memo", is_tainted=True))
+
+    def handle_binpersid(self, arg):
+        if self.stack:
+            self.stack.pop()
+        self.stack.append(TaintedObject("PersistentStorage", is_tainted=True, source_info="BINPERSID"))
+
+    def handle_put(self, arg):
+        if self.stack:
+            self.memo[str(arg)] = self.stack[-1]
+
+    def handle_get(self, arg):
+        key = str(arg)
+        if key in self.memo:
+            self.stack.append(self.memo[key])
+        else:
+            self.stack.append(TaintedObject("Unresolved_Memo", is_tainted=True))
+
+    def handle_append(self, arg):
+        if len(self.stack) < 2:
+            return
+        item = self.stack.pop()
+        container = self.stack.pop()
+        value = container.value if hasattr(container, 'value') else container
+        if isinstance(value, list):
+            value.append(item)
+        self.stack.append(container)
+
+    def handle_appends(self, arg):
+        items = self._pop_mark_items()
+        if not self.stack:
+            return
+        container = self.stack.pop()
+        value = container.value if hasattr(container, 'value') else container
+        if isinstance(value, list):
+            value.extend(items)
+        self.stack.append(container)
+
+    def handle_setitem(self, arg):
+        if len(self.stack) < 3:
+            return
+        item_value = self.stack.pop()
+        item_key = self.stack.pop()
+        container = self.stack.pop()
+        mapping = container.value if hasattr(container, 'value') else container
+        if isinstance(mapping, dict):
+            key = item_key.value if hasattr(item_key, 'value') else item_key
+            mapping[key] = item_value.value if hasattr(item_value, 'value') else item_value
+        self.stack.append(container)
+
+    def handle_setitems(self, arg):
+        items = self._pop_mark_items()
+        if not self.stack:
+            return
+        container = self.stack.pop()
+        mapping = container.value if hasattr(container, 'value') else container
+        if isinstance(mapping, dict):
+            for index in range(0, len(items) - 1, 2):
+                key_obj = items[index]
+                val_obj = items[index + 1]
+                key = key_obj.value if hasattr(key_obj, 'value') else key_obj
+                mapping[key] = val_obj.value if hasattr(val_obj, 'value') else val_obj
+        self.stack.append(container)
+
+    def handle_newobj(self, arg):
+        if len(self.stack) < 2:
+            return
+        args_obj = self.stack.pop()
+        cls_obj = self.stack.pop()
+        cls = cls_obj.value if hasattr(cls_obj, 'value') else cls_obj
+        if isinstance(cls, MockObject):
+            instance = MockObject(cls.name, is_dangerous=cls.is_dangerous)
+        elif isinstance(cls, str):
+            instance = MockObject(cls)
+        else:
+            instance = cls
+        self.stack.append(TaintedObject(instance,
+                                        is_tainted=getattr(args_obj, 'is_tainted', False),
+                                        source_info="NEWOBJ"))
+
+    def _apply_state(self, instance, state):
+        if isinstance(state, tuple) and len(state) == 2:
+            for part in state:
+                if isinstance(part, dict):
+                    self._apply_state(instance, part)
+            return
+        if not isinstance(state, dict):
+            return
+        if isinstance(instance, MockObject):
+            for key, value in state.items():
+                instance.attributes[str(key)] = value
+        elif isinstance(instance, dict):
+            instance.update(state)
+
+    def handle_build(self, arg):
+        if len(self.stack) < 2:
+            return
+        state_obj = self.stack.pop()
+        obj_obj = self.stack[-1]
+        instance = obj_obj.value if hasattr(obj_obj, 'value') else obj_obj
+        state = state_obj.value if hasattr(state_obj, 'value') else state_obj
+        self._apply_state(instance, state)
+
+    def handle_inst(self, arg):
+        arg_items = self._pop_mark_items()
+        if isinstance(arg, str):
+            parts = arg.replace('\n', ' ').split()
+            module = parts[0] if len(parts) >= 2 else None
+            name = parts[1] if len(parts) >= 2 else (parts[0] if parts else arg)
+        else:
+            module, name = None, str(arg)
+        target = None
+        if self.use_kb and module in self.env:
+            mod_obj = self.env[module]
+            if name in mod_obj.attributes:
+                target = mod_obj.attributes[name]
+        func_name = f"{module}.{name}" if module else name
+        is_sink = False
+        if isinstance(target, MockObject) and target.is_dangerous:
+            is_sink = True
+        elif SecurityPolicy.is_sink(func_name):
+            is_sink = True
+        if is_sink:
+            self.trigger_alarm(func_name, arg_items[0] if arg_items else TaintedObject(None))
+            return
+        self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True))
 
     # ===== [Phase2 诊断] 仅记录，不参与判定 =====
     _VALUE_PRODUCING_OPS = {
