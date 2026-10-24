@@ -14,6 +14,11 @@ class PickleParser:
         self.input_source = file_or_data
         self.ops = [] 
         self.entropy = 0.0
+        self.parse_status = "unknown"
+        self.parse_error = None
+        self.stop_offset = None
+        self.trailing_len = 0
+        self.op_count = 0
 
     def _read_bytes(self):
         """
@@ -57,6 +62,8 @@ class PickleParser:
         
         # 如果读取失败（比如空文件），返回 False
         if not content:
+            self.parse_status = "invalid"
+            self.parse_error = "empty_content"
             return False
 
         self.entropy = calculate_entropy(content)
@@ -71,9 +78,19 @@ class PickleParser:
                     'arg': arg,
                     'pos': pos
                 })
+            self.op_count = len(self.ops)
+            stops = [op['pos'] for op in self.ops if op['name'] == 'STOP']
+            if stops:
+                self.stop_offset = stops[0]
+                self.trailing_len = max(0, len(content) - (self.stop_offset + 1))
+                self.parse_status = "ok"
+            else:
+                self.parse_status = "no_stop"
+                self.trailing_len = 0
             return True
         except Exception as e:
-            # print(f"[-] 解析 Pickle 流失败: {e}")
+            self.parse_status = "invalid"
+            self.parse_error = repr(e)
             return False
 
     def print_ops(self, limit=20):
