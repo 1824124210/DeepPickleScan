@@ -15,6 +15,17 @@ def op(name, arg=None, pos=0):
 
 
 class ContainerSemantics(unittest.TestCase):
+    def test_list_produces_list(self):
+        vm = VirtualMachine()
+        vm.run([op("MARK"), op("BINUNICODE", "a"), op("BINUNICODE", "b"), op("LIST")])
+        self.assertIsInstance(vm.stack[-1].value, list)
+        self.assertEqual([x.value for x in vm.stack[-1].value], ["a", "b"])
+
+    def test_ordered_dict_constructor_yields_dict(self):
+        vm = VirtualMachine(use_kb=False)
+        vm.run([op("GLOBAL", "collections OrderedDict"), op("EMPTY_TUPLE"), op("REDUCE")])
+        self.assertIsInstance(vm.stack[-1].value, dict)
+
     def test_empty_containers(self):
         vm = VirtualMachine()
         vm.run([op("EMPTY_DICT"), op("EMPTY_LIST"), op("EMPTY_TUPLE")])

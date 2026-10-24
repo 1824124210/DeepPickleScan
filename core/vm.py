@@ -362,6 +362,42 @@ class VirtualMachine:
         self._mark("incomplete", "UNRESOLVED_GLOBAL", func_name)
         self.stack.append(TaintedObject(func_name, is_tainted=False, resolution="unresolved"))
 
+    _SAFE_CTORS = {
+        'collections.OrderedDict': dict,
+        'collections.defaultdict': dict,
+        'collections.Counter': dict,
+        'builtins.dict': dict,
+        '__builtin__.dict': dict,
+        'builtins.list': list,
+        '__builtin__.list': list,
+        'builtins.tuple': tuple,
+        '__builtin__.tuple': tuple,
+        'builtins.set': set,
+        '__builtin__.set': set,
+    }
+
+    def _try_construct(self, target_func, args_obj):
+        factory = self._SAFE_CTORS.get(str(target_func))
+        if factory is None:
+            return None
+        raw = self._unwrap(args_obj)
+        if isinstance(raw, tuple):
+            raw_args = [self._unwrap(x) for x in raw]
+        elif raw is None:
+            raw_args = []
+        else:
+            raw_args = [raw]
+        try:
+            if not raw_args:
+                value = factory()
+            elif len(raw_args) == 1 and isinstance(raw_args[0], dict):
+                value = factory(raw_args[0])
+            else:
+                value = factory(*raw_args)
+        except Exception:
+            return None
+        return TaintedObject(value, is_tainted=False)
+
     def handle_reduce(self, arg):
         self._require(2, "REDUCE")
         args_obj = self.stack.pop()
@@ -397,6 +433,11 @@ class VirtualMachine:
             self._record_reason("REDUCE_NON_SINK", str(target_func))
             if unresolved:
                 self._mark("incomplete", "UNRESOLVED_CALL_TARGET", str(target_func))
+
+        constructed = self._try_construct(target_func, args_obj)
+        if constructed is not None:
+            self.stack.append(constructed)
+            return
 
         func_str = str(target_func)
         if "getattr" in func_str:
@@ -654,7 +695,9 @@ class VirtualMachine:
         self.stack.append(TaintedObject(tuple(items), is_tainted=is_tainted, source_info=source))
 
     def handle_list(self, arg):
-        self.handle_tuple_variable(arg)
+        items = self._pop_mark_items("LIST")
+        self.stack.append(TaintedObject(list(items),
+                                        is_tainted=any(getattr(i, 'is_tainted', False) for i in items)))
 
     def handle_dict(self, arg):
         index = self._mark_index("DICT")
