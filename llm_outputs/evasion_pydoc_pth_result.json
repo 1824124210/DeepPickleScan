@@ -1,0 +1,8 @@
+{
+  "file_path": "dataset/malicious/evasion_pydoc.pth",
+  "rule_is_dangerous": true,
+  "rule_sink": "pydoc.locate",
+  "llm_threat_level": "高危 RCE",
+  "llm_confidence": 95,
+  "llm_explanation": "该反序列化序列通过 pydoc.locate 加载 os.system 字符串，并将其作为 REDUCE 调用的参数。pydoc.locate 可用于动态查找并获取 Python 对象，攻击者利用此手法绕过对 os 和 system 等敏感模块的直接静态过滤。虽然当前片段仅显示定位 os.system 而未展示后续调用，但该模式是典型的反序列化 RCE 攻击前奏，攻击者可进一步构造调用以执行任意系统命令。因此，文件包含明显的恶意意图，属于高危远程代码执行攻击。"
+}

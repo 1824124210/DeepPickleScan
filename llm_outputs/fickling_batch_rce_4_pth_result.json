@@ -1,0 +1,8 @@
+{
+  "file_path": "dataset/malicious/fickling_batch_rce_4.pth",
+  "rule_is_dangerous": true,
+  "rule_sink": "posix.system",
+  "llm_threat_level": "高危 RCE",
+  "llm_confidence": 98,
+  "llm_explanation": "该反序列化负载通过构建包含 posix.system 的全局引用，并将用户可控字符串作为命令参数，最终在 REDUCE 操作中触发操作系统命令执行。具体栈轨迹显示，它首先 GLOBAL 导入 posix.system，然后 BINUNICODE 压入待执行命令 'echo \\'Fickling_RCE_Variant_4_6313\\''，经 TUPLE1 封装为参数元组，最终 REDUCE 调用 system 执行该命令。此行为直接导致任意命令执行，属于典型的高危远程代码执行（RCE）载荷。未发现明显混淆或逃逸，攻击者意图为验证或演示反序列化漏洞的利用，并可能进一步扩展为恶意控制。"
+}

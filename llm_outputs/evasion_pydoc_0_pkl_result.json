@@ -1,0 +1,8 @@
+{
+  "file_path": "dataset/malicious/evasion_pydoc_0.pkl",
+  "rule_is_dangerous": true,
+  "rule_sink": "pydoc.locate",
+  "llm_threat_level": "高危 RCE",
+  "llm_confidence": 95,
+  "llm_explanation": "该反序列化载荷通过 Pickle 协议的 REDUCE 操作，调用了 pydoc.locate 函数，并传入字符串 'os.system'。pydoc.locate 是一个已知的 Python 反序列化 gadget，能够解析字符串并动态导入、调用任意可调用对象。攻击者利用该机制，将 'os.system' 作为参数传递给 pydoc.locate，从而在目标机器上执行系统命令，实现远程代码执行（RCE）。行为具有明确的恶意意图，目标是在模型加载过程中执行任意命令，可能用于植入后门、窃取数据或完全控制主机。该载荷未使用加密或编码混淆，但利用了标准库中的危险函数，属于典型的 pickel 反序列化攻击。"
+}

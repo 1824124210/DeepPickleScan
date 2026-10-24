@@ -1,0 +1,1074 @@
+filename,label,Ours,PickleScan,Keyword,ours_reason_code,unsupported_module,unsupported_op
+fickling_batch_rce_32.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_4.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-vv6j-3g6g-2pvj.pkl,1,0,1,0,STACK_UNDERFLOW,torch.utils._config_module,EMPTY_DICT
+evasion_pydoc_14.pkl,1,1,0,1,SINK_HIT,,PROTO
+malicious19.pkl,1,1,0,1,SINK_HIT,torch.serialization,PROTO
+evasion_pydoc_33.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-p9w7-82w4-7q8m.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+malicious13a.pkl,1,1,1,1,SINK_HIT,_codecs,PUT
+GHSA-9w88-8rmg-7g2p.pkl,1,1,1,1,SINK_HIT,,PROTO
+evasion_pydoc_48.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-g344-hcph-8vgg.pkl,1,0,1,1,REDUCE_NON_SINK,trace,EMPTY_DICT
+fickling_batch_rce_1.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_47.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_16.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_35.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-jgw4-cr84-mqxg.bin,1,1,1,0,SINK_HIT,,EMPTY_DICT
+evasion_pydoc_36.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_16.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_11.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_28.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-9xph-j2h6-g47v.pkl,1,1,1,1,SINK_HIT,,PROTO
+fickling_batch_rce_29.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_13.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_29.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_15.pth,1,1,1,1,SINK_HIT,posix,PROTO
+GHSA-49gj-c84q-6qm9.pkl,1,1,1,1,SINK_HIT,,PROTO
+evasion_pydoc_25.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-3gf5-cxq9-w223.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+evasion_pydoc_3.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_37.pth,1,1,1,1,SINK_HIT,posix,PROTO
+malicious18.pkl,1,1,0,0,SINK_HIT,,PROTO
+malicious2_v4.pkl,1,1,1,1,SINK_HIT,posix,PROTO
+malicious16.pkl,1,1,1,0,SINK_HIT,,APPEND
+evasion_pydoc_18.pkl,1,1,0,1,SINK_HIT,,PROTO
+malicious7.pkl,1,1,1,0,SINK_HIT,,PROTO
+fickling_batch_rce_2.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_9.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_15.pkl,1,1,0,1,SINK_HIT,,PROTO
+malicious11.pkl,1,0,1,1,STACK_UNDERFLOW,,PUT
+malicious9.pkl,1,1,1,0,SINK_HIT,,PROTO
+evasion_pydoc_37.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_36.pth,1,1,1,1,SINK_HIT,posix,PROTO
+malicious20.pkl,1,1,1,0,SINK_HIT,,NEWFALSE
+fickling_batch_rce_10.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_5.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-m869-42cg-3xwr.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+GHSA-7cq8-mj8x-j263.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+fickling_batch_rce_8.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_6.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_0.pkl,1,1,0,1,SINK_HIT,,PROTO
+sys_module_override_sploit.pkl,1,0,1,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fickling_batch_rce_47.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_19.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-5qwp-399c-mjwf.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+fickling_batch_rce_9.pth,1,1,1,1,SINK_HIT,posix,PROTO
+malicious2_v3.pkl,1,1,1,1,SINK_HIT,posix,PROTO
+GHSA-4whj-rm5r-c2v8.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+malicious22.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+evasion_pydoc_20.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_26.pth,1,1,1,1,SINK_HIT,posix,PROTO
+malicious0.pkl,1,1,1,1,SINK_HIT,__builtin__,PUT
+fickling_batch_rce_31.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_28.pth,1,1,1,1,SINK_HIT,posix,PROTO
+GHSA-3vg9-h568-4w9m.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+evasion_pydoc_30.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_34.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-6w4w-5w54-rjvr.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+evasion_pydoc.pth,1,1,0,1,SINK_HIT,,PROTO
+GHSA-h3qp-7fh3-f8h4.pkl,1,0,1,1,STACK_UNDERFLOW,torch.utils.data.datapipes.utils.decoder,SHORT_BINBYTES
+evasion_pydoc_41.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_7.pkl,1,1,0,1,SINK_HIT,,PROTO
+malicious23.pkl,1,1,1,1,SINK_HIT,,
+fickling_batch_rce_4.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_38.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_40.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-fqq6-7vqf-w3fg.pkl,1,0,1,1,STACK_UNDERFLOW,,NEWTRUE
+evasion_pydoc_22.pkl,1,1,0,1,SINK_HIT,,PROTO
+malicious14.pkl,1,1,1,0,SINK_HIT,,PROTO
+keyerror-exploit.pkl,1,1,1,1,SINK_HIT,,PROTO
+evasion_pydoc_46.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_49.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_18.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_21.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_39.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_0.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_42.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_23.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_43.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_17.pkl,1,1,0,1,SINK_HIT,,PROTO
+malicious10.pkl,1,0,1,1,UNSUPPORTED_OPCODE,,INST
+fickling_batch_rce_27.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_32.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_44.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_43.pkl,1,1,0,1,SINK_HIT,,PROTO
+malicious3.pkl,1,1,1,0,SINK_HIT,,PUT
+fickling_batch_rce_49.pth,1,1,1,1,SINK_HIT,posix,PROTO
+malicious15b.pkl,1,0,1,1,REDUCE_NON_SINK,bdb,EMPTY_TUPLE
+malicious-invalid-bytes.pkl,1,0,1,1,STACK_UNDERFLOW,,PUT
+fickling_batch_rce_30.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_21.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_25.pth,1,1,1,1,SINK_HIT,posix,PROTO
+GHSA-f745-w6jp-hpxx.pkl,1,1,1,1,SINK_HIT,,PROTO
+malicious21.pkl,1,1,0,1,SINK_HIT,timeit,PROTO
+evasion_pydoc_45.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-8r4j-24qv-fmq9.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+type-confusion-exploit.pkl,1,1,1,1,SINK_HIT,,PROTO
+fickling_batch_rce_39.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_3.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_10.pkl,1,1,0,1,SINK_HIT,,PROTO
+GHSA-xp4f-hrf8-rxw7.pkl,1,1,1,1,SINK_HIT,,PROTO
+malicious2_v0.pkl,1,1,1,1,SINK_HIT,posix,PUT
+GHSA-86cj-95qr-2p4f.pkl,1,0,1,1,STACK_UNDERFLOW,torch._dynamo.guards,EMPTY_DICT
+GHSA-jhph-76pp-mggw.pkl,1,1,1,1,SINK_HIT,,PROTO
+fickling_batch_rce_17.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_14.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_26.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_48.pth,1,1,1,1,SINK_HIT,posix,PROTO
+GHSA-4r9r-ch6f-vxmx.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+malicious13b.pkl,1,0,1,1,STACK_UNDERFLOW,,SHORT_BINBYTES
+malicious17.pkl,1,0,1,0,REDUCE_NON_SINK,torch._inductor.codecache,EMPTY_LIST
+fickling_pytorch_rce.pth,1,1,1,1,SINK_HIT,,PROTO
+GHSA-6vqj-c2q5-j97w.pkl,1,1,1,1,SINK_HIT,,EMPTY_DICT
+GHSA-x696-vm39-cp64.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+GHSA-f4x7-rfwp-v3xw.pkl,1,0,1,1,STACK_UNDERFLOW,torch.fx.experimental.symbolic_shapes,EMPTY_DICT
+fickling_batch_rce_34.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_24.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_2.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_44.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_38.pth,1,1,1,1,SINK_HIT,posix,PROTO
+malicious1_v0.pkl,1,1,1,1,SINK_HIT,,PUT
+fickling_batch_rce_12.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_41.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_42.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_24.pth,1,1,1,1,SINK_HIT,posix,PROTO
+malicious8.pkl,1,0,1,1,REDUCE_NON_SINK,,EMPTY_LIST
+GHSA-cj3c-v495-4xqh.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+malicious1_v3.pkl,1,1,1,1,SINK_HIT,,PROTO
+malicious6.pkl,1,0,1,1,UNSUPPORTED_OPCODE,,EMPTY_LIST
+GHSA-j343-8v2j-ff7w.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+evasion_pydoc_8.pkl,1,1,0,1,SINK_HIT,,PROTO
+evasion_pydoc_31.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_35.pth,1,1,1,1,SINK_HIT,posix,PROTO
+GHSA-vr7h-p6mm-wpmh.pkl,1,0,1,1,STACK_UNDERFLOW,,EMPTY_DICT
+GHSA-q77w-mwjj-7mqx.pkl,1,1,1,0,SINK_HIT,,EMPTY_DICT
+fickling_batch_rce_5.pth,1,1,1,1,SINK_HIT,posix,PROTO
+GHSA-f54q-57x4-jg88.pkl,1,0,1,0,STACK_UNDERFLOW,lib2to3.pgen2.grammar,EMPTY_DICT
+fickling_batch_rce_33.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_12.pkl,1,1,0,1,SINK_HIT,,PROTO
+malicious15a.pkl,1,0,1,1,REDUCE_NON_SINK,__builtin__,EMPTY_TUPLE
+fickling_batch_rce_7.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_45.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_40.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_1.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_20.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_27.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_19.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_6.pth,1,1,1,1,SINK_HIT,posix,PROTO
+malicious1_v4.pkl,1,1,1,1,SINK_HIT,,PROTO
+evasion_pydoc_11.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_23.pth,1,1,1,1,SINK_HIT,posix,PROTO
+evasion_pydoc_13.pkl,1,1,0,1,SINK_HIT,,PROTO
+fickling_batch_rce_46.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_batch_rce_22.pth,1,1,1,1,SINK_HIT,posix,PROTO
+fickling_numpy_rce.pkl,1,1,1,1,SINK_HIT,posix,PROTO
+malicious12.pkl,1,1,1,1,SINK_HIT,operator,PROTO
+obfuscated_env_steal_261.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_336.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_225.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_49.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_52.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_84.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_224.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_364.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_89.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_173.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_274.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_326.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_265.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_319.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_369.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_303.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_379.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_240.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_257.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_276.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_101.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_384.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_193.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_278.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_45.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_37.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_79.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_314.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_198.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_298.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_318.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_323.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_389.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_166.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_189.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_144.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_188.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_72.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_269.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_250.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_258.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_133.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_200.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_348.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_17.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_388.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_0.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_80.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_46.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_53.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_312.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_378.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_2.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_293.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_100.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_371.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_16.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_107.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_9.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_237.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_165.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_121.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_147.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_399.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_68.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_102.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_167.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_96.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_241.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_123.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_370.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_175.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_310.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_232.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_112.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_103.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_338.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_390.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_11.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_19.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_13.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_148.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_23.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_271.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_199.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_203.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_78.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_244.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_158.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_286.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_157.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_227.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_39.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_176.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_69.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_355.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_142.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_354.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_245.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_365.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_91.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_299.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_268.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_221.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_386.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_397.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_387.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_92.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_233.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_385.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_12.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_273.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_195.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_283.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_136.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_51.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_229.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_223.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_284.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_31.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_6.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_204.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_327.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_377.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_116.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_55.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_211.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_41.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_191.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_129.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_281.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_160.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_159.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_358.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_234.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_169.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_295.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_309.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_197.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_210.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_311.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_48.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_289.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_316.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_321.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_335.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_308.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_301.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_134.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_205.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_170.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_288.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_106.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_120.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_345.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_383.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_161.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_214.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_217.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_307.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_66.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_94.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_216.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_76.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_58.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_382.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_344.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_357.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_8.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_202.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_86.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_280.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_186.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_287.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_329.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_270.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_127.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_32.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_246.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_162.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_128.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_394.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_7.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_14.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_40.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_24.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_28.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_222.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_151.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_154.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_247.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_192.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_163.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_201.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_252.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_194.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_347.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_139.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_264.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_372.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_75.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_140.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_115.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_341.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_272.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_395.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_143.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_137.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_340.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_99.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_87.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_343.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_98.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_20.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_109.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_228.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_145.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_322.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_131.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_393.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_30.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_50.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_255.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_44.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_304.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_64.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_207.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_124.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_10.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_349.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_230.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_375.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_182.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_42.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_243.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_141.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_215.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_262.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_93.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_282.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_251.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_361.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_334.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_253.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_108.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_70.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_256.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_130.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_263.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_306.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_331.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_366.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_346.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_351.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_213.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_219.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_339.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_380.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_57.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_350.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_1.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_62.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_25.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_235.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_60.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_119.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_56.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_285.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_368.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_367.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_138.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_82.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_315.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_212.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_61.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_226.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_126.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_381.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_337.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_71.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_77.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_183.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_267.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_292.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_352.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_3.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_185.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_391.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_22.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_149.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_117.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_359.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_398.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_342.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_218.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_88.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_294.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_187.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_238.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_74.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_73.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_208.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_21.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_291.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_105.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_114.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_396.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_54.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_29.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_27.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_302.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_259.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_260.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_190.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_156.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_4.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_180.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_90.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_356.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_231.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_392.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_209.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_179.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_95.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_122.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_248.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_65.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_374.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_360.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_135.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_168.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_153.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_47.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_67.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_152.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_206.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_317.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_313.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_266.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_43.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_320.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_242.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_125.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_330.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_171.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_376.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_85.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_324.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_15.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_155.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_181.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_373.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_362.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_353.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_275.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_118.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_300.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_113.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_38.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_111.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_220.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_18.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_35.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_59.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_249.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_177.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_63.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_164.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_110.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_172.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_33.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_146.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_132.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_332.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_333.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_rce_150.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_36.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_239.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_104.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_97.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_env_steal_279.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_277.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_236.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_174.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_5.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_363.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_254.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_83.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_196.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_297.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_290.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_296.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_destructive_305.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_81.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_178.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_file_ops_26.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_rce_325.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_env_steal_184.pth,1,1,1,1,SINK_HIT,,PROTO
+obfuscated_file_ops_328.pth,1,1,1,1,SINK_HIT,,PROTO
+basic_destructive_34.pth,1,1,1,1,SINK_HIT,,PROTO
+5pytorch_model (16).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (18).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model (49).bin,0,0,0,0,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (38).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (12).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (45).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (4).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+new_pytorch_model.bin,0,0,0,0,REDUCE_NON_SINK,torch._utils,NEWFALSE
+5pytorch_model (25).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+pytorch_model (26).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (20).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (9).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (29).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (10).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model (8).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+sentence-transformersparaphrase-MiniLM-L6-v2_pytorch_model (9).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+cardiffnlptwitter-roberta-base-sentiment-latest_pytorch_model .bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+BAAIbge-base-en-v1.5_pytorch_model (4).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model (23).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+googleelectra-small-discriminator_pytorch_model.bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+benign0_v0.pkl,0,0,0,0,UNSUPPORTED_OPCODE,,APPEND
+google-bertbert-base-uncased_pytorch_model (3).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+microsoftdeberta-v3-base_pytorch_model (19).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (14).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+Falconsainsfw_image_detection_pytorch_model (2).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+distilbertdistilgpt2_pytorch_model (14).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+nlpaueblegal-bert-base-uncased_pytorch_model.bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (33).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (7).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+googlevit-base-patch16-224-in21k_pytorch_model (2).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (48).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+sentence-transformersall-MiniLM-L12-v2_pytorch_model (3).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+ProsusAIfinbert_pytorch_model (10).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (27).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+timmresnet50.a1_in1k_pytorch_model (10).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+distilbertdistilroberta-base_pytorch_model (5).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+pytorch_model (5).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+pytorch_model (8).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (42).bin,0,0,0,0,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+timmmobilenetv3_small_100.lamb_in1k_pytorch_model (5).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (20).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+CIDASclipseg-rd64-refined_pytorch_model (4).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (37).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (34).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (19).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (37).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (35).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (22).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (25).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (2).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+sentence-transformersall-mpnet-base-v2_pytorch_model (4).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+microsofttable-transformer-structure-recognition_pytorch_model.bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+emilyalsentzerBio_ClinicalBERT_pytorch_model .bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+facebookdetr-resnet-50_pytorch_model (6).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+googlevit-base-patch16-224_pytorch_model .bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (47).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+nguyenvulebinhwav2vec2-base-vi_pytorch_model (17).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (43).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+w11woindonesian-roberta-base-posp-tagger_pytorch_model (8).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (45).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+charactrvocos-mel-24khz_pytorch_model (18).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+google-bertbert-base-cased_pytorch_model (7).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+pytorch_model (15).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (43).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model.bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (16).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (13).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (33).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+distilbertdistilbert-base-uncased-finetuned-sst-2-english_pytorch_model .bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+facebookopt-125m_pytorch_model .bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+googleelectra-base-discriminator_pytorch_model (1).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+pytorch_model (3).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model (44).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+dslimbert-base-NER_pytorch_model (1).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+pytorch_model (41).bin,0,0,0,0,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model (47).bin,0,0,0,0,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (32).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (17).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (30).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (22).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (44).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (35).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (27).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+benign0_v3.pkl,0,0,0,0,UNSUPPORTED_OPCODE,,EMPTY_LIST
+prajjwal1bert-tiny_pytorch_model (7).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (31).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (18).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (46).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (41).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (3).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+laionclap-htsat-fused_pytorch_model (8).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model (10).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (21).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (36).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+benign0_v4.pkl,0,0,0,0,UNSUPPORTED_OPCODE,,EMPTY_LIST
+magic-leap-communitysuperpoint_pytorch_model (11).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (17).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (23).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (5).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+distilbertdistilbert-base-uncased_pytorch_model (9).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (14).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (36).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (1).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (6).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (15).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+timmresnet18.a1_in1k_pytorch_model (13).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (4).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (29).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (2).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (49).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+yiyanghkustfinbert-tone_pytorch_model (11).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (28).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+google-t5t5-small_pytorch_model (12).bin,0,0,0,0,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (48).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (11).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (40).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (46).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+sentence-transformersmulti-qa-mpnet-base-dot-v1_pytorch_model (12).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+sentence-transformersmsmarco-distilbert-base-tas-b_pytorch_model (5).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (32).bin,0,0,0,0,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+microsofttable-transformer-detection_pytorch_model (16).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (9).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (31).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+intfloate5-base-v2_pytorch_model (7).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (39).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+sentence-transformersall-MiniLM-L6-v2_pytorch_model.bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+zhihan1996DNABERT-S_pytorch_model .bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+dmis-labbiobert-base-cased-v1.1_pytorch_model (15).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+5pytorch_model (38).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (21).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (6).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (42).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (7).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+sentence-transformersparaphrase-mpnet-base-v2_pytorch_model (9).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (24).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (28).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (40).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (13).bin,0,0,0,0,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model.bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+pytorch_model (34).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (12).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (19).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+BAAIbge-small-en-v1.5_pytorch_model (6).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+nvidiamit-b2_pytorch_model (10).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (24).bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
+hustvlvitmatte-small-composition-1k_pytorch_model.bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model (39).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+openaiclip-vit-base-patch32_pytorch_model (6).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+5pytorch_model (11).bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+5pytorch_model (26).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+batch1_pytorch_model.bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+cross-encoderms-marco-MiniLM-L4-v2_pytorch_model (8).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (30).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+facebookwav2vec2-base-960h_pytorch_model (3).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+pytorch_model (1).bin,0,0,0,1,STACK_UNDERFLOW,collections,EMPTY_TUPLE
+fake_benign_complex_0174.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0188.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0310.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0218.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0181.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0217.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0114.pkl,0,0,0,0,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0002.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0308.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0193.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0236.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0177.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0239.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0015.pkl,0,0,0,1,UNSUPPORTED_OPCODE,,EMPTY_DICT
+fake_benign_complex_0334.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0112.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0125.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0049.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0144.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0234.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0065.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0228.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0136.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0053.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0309.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0165.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0230.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0033.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0182.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0190.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0259.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0128.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0216.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0264.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0231.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0069.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0192.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0222.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0186.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0061.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0267.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0137.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0095.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0019.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0338.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0173.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0161.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0013.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0348.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0258.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0272.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0314.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0017.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0269.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0118.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0253.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0044.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0233.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0151.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0201.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0175.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0029.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0315.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0312.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0178.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0320.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0072.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0048.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0087.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0164.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0313.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0285.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0252.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0149.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0271.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0027.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0003.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0156.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0041.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0102.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0206.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0307.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0140.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0022.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0215.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0303.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0083.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0123.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0238.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0311.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0082.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0067.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0115.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0153.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0257.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0031.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0038.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0316.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0347.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0323.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0111.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0246.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0085.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0263.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0064.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0197.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0248.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0098.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0100.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0237.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0068.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0155.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0071.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0343.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0054.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0319.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0090.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0254.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0036.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0139.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0001.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0078.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0172.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0124.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0110.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0157.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0062.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0202.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0198.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0094.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0304.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0070.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0088.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0005.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0337.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0042.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0187.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0012.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0148.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0154.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0167.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0119.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0317.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0028.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0219.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0037.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0080.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0245.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0266.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0324.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0032.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0135.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0051.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0299.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0350.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0141.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0084.pkl,0,0,0,1,UNSUPPORTED_OPCODE,,EMPTY_DICT
+fake_benign_complex_0300.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0329.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0120.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0209.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0333.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0121.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0079.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0292.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0092.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0089.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0185.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0150.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0223.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0050.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0018.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0108.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0066.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0105.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0199.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0241.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0225.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0103.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0063.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0163.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0006.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0009.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0099.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0076.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0270.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0332.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0335.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0180.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0295.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0256.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0302.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0147.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0287.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0166.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0145.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0336.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0262.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0213.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0020.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0052.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0227.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0117.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0191.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0221.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0039.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0210.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0040.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0232.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0321.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0026.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0132.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0127.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0077.pkl,0,0,0,1,UNSUPPORTED_OPCODE,,EMPTY_DICT
+fake_benign_complex_0189.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0179.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0207.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0328.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0159.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0275.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0294.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0129.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0086.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0025.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0345.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0046.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0278.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0339.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0130.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0204.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0122.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0273.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0200.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0276.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0247.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0171.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0203.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0318.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0224.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0274.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0008.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0010.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0024.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0296.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0096.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0291.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0055.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0289.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0047.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0081.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0346.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0146.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0021.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0349.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0212.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0160.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0056.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0279.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0208.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0268.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0126.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0007.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0023.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0016.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0326.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0240.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0109.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0301.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0183.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0325.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0073.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0330.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0184.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0035.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0014.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0341.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0211.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0162.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0226.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0131.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0244.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0205.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0176.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0133.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0060.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0251.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0104.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0280.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0284.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0265.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0281.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0250.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0286.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0288.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0106.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0113.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0097.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0142.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0075.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0168.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0277.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0101.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0058.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0249.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0306.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0331.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0243.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0344.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0143.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0074.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0342.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0169.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0327.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0045.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0134.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0030.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0255.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0322.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0011.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0158.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0298.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0170.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0093.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0305.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0290.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0220.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0138.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0091.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0293.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0057.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0297.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0214.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0043.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0034.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0107.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0116.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0196.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0260.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0242.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0229.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0059.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0235.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0283.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0194.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+fake_benign_complex_0261.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0004.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0152.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0340.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0195.pkl,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+fake_benign_complex_0282.pkl,0,0,0,1,STACK_UNDERFLOW,torch._utils,EMPTY_DICT
+sentence-transformers_all-MiniLM-L6-v2_pytorch_model.bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+Falconsai_nsfw_image_detection_pytorch_model.bin,0,0,0,1,REDUCE_NON_SINK,torch._utils,EMPTY_DICT
+google_electra-base-discriminator_pytorch_model.bin,0,0,0,1,UNSUPPORTED_OPCODE,,PROTO
