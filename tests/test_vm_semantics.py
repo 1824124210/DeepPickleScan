@@ -170,5 +170,47 @@ class StatusSemantics(unittest.TestCase):
         self.assertIn("SINK_HIT", vm.scan_result["reason_codes"])
 
 
+class StateResolutionSemantics(unittest.TestCase):
+    def test_constructor_resolves_unknown(self):
+        vm = VirtualMachine(use_kb=False)
+        vm.run([op("GLOBAL", "collections OrderedDict"), op("EMPTY_TUPLE"), op("REDUCE")])
+        self.assertEqual(vm.analysis_status, "complete")
+        self.assertNotIn("UNRESOLVED_GLOBAL", vm.reason_codes)
+        self.assertIn("UNRESOLVED_GLOBAL", vm.resolved_reason_codes)
+        self.assertIsInstance(vm.stack[-1].value, dict)
+
+    def test_unsupported_constructor_args_keep_unknown(self):
+        vm = VirtualMachine(use_kb=False)
+        vm.run([op("GLOBAL", "collections OrderedDict"), op("BININT1", 1), op("BININT1", 2),
+                op("TUPLE2"), op("REDUCE")])
+        self.assertEqual(vm.analysis_status, "incomplete")
+        self.assertIn("UNRESOLVED_GLOBAL", vm.reason_codes)
+        self.assertIn("UNRESOLVED_CALL_TARGET", vm.reason_codes)
+        self.assertEqual(vm.resolved_reason_codes, [])
+
+    def test_other_unknown_keeps_file_incomplete(self):
+        vm = VirtualMachine(use_kb=False)
+        vm.run([op("GLOBAL", "collections OrderedDict"), op("EMPTY_TUPLE"), op("REDUCE"),
+                op("GLOBAL", "torch mystery")])
+        self.assertEqual(vm.analysis_status, "incomplete")
+        self.assertIn("UNRESOLVED_GLOBAL", vm.reason_codes)
+        self.assertEqual(len(vm.pending_unknowns), 1)
+        self.assertIn("UNRESOLVED_GLOBAL", vm.resolved_reason_codes)
+
+    def test_danger_and_incomplete_preserved(self):
+        vm = VirtualMachine(use_kb=False)
+        vm.run([op("GLOBAL", "posix system"), op("BINUNICODE", "id"), op("TUPLE1"), op("REDUCE")])
+        self.assertTrue(vm.scan_result["is_dangerous"])
+        self.assertEqual(vm.analysis_status, "incomplete")
+        self.assertEqual(len(vm.findings), 1)
+        self.assertIn("UNRESOLVED_GLOBAL", vm.reason_codes)
+
+    def test_constructor_with_dict_arg_resolves(self):
+        vm = VirtualMachine(use_kb=False)
+        vm.run([op("GLOBAL", "collections OrderedDict"), op("EMPTY_DICT"), op("TUPLE1"), op("REDUCE")])
+        self.assertEqual(vm.analysis_status, "complete")
+        self.assertIsInstance(vm.stack[-1].value, dict)
+
+
 if __name__ == "__main__":
     unittest.main()
