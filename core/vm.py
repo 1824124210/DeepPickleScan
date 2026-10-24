@@ -20,11 +20,12 @@ class UnknownValue:
 
 
 class TaintedObject:
-    def __init__(self, value, is_tainted=True, source_info="Unknown", resolution="resolved"):
+    def __init__(self, value, is_tainted=True, source_info="Unknown", resolution="resolved", opaque=False):
         self.value = value
         self.is_tainted = is_tainted
         self.source_info = source_info
         self.resolution = resolution
+        self.opaque = opaque
         self.taint_chain = []
 
     def __repr__(self):
@@ -248,6 +249,18 @@ class VirtualMachine:
     def _unwrap(obj):
         return obj.value if isinstance(obj, TaintedObject) else obj
 
+    @staticmethod
+    def _is_opaque(obj):
+        value = obj.value if isinstance(obj, TaintedObject) else obj
+        if isinstance(value, UnknownValue):
+            return True
+        return bool(getattr(obj, 'opaque', False))
+
+    @classmethod
+    def _is_unmodeled_container(cls, obj):
+        value = obj.value if isinstance(obj, TaintedObject) else obj
+        return cls._is_opaque(obj) or isinstance(value, MockObject)
+
     def _push_attr(self, attr):
         if isinstance(attr, TaintedObject):
             self.stack.append(attr)
@@ -446,7 +459,7 @@ class VirtualMachine:
                 self.do_getattr(args_obj)
                 return
 
-        self.stack.append(TaintedObject(f"Result({func_str})", is_tainted=True))
+        self.stack.append(TaintedObject(f"Result({func_str})", is_tainted=True, opaque=True))
 
     def do_getattr(self, args_obj):
         if not self.use_kb:
@@ -512,6 +525,10 @@ class VirtualMachine:
         item = self.stack.pop()
         container = self.stack.pop()
         value = self._unwrap(container)
+        if self._is_unmodeled_container(container):
+            self._mark("incomplete", "CONTAINER_UNMODELED", "APPEND")
+            self.stack.append(container)
+            return
         if not isinstance(value, list):
             raise VMError("APPEND target is not a list")
         value.append(item)
@@ -533,6 +550,10 @@ class VirtualMachine:
             raise VMError("APPENDS requires a container below MARK")
         container = self.stack[index - 1]
         value = self._unwrap(container)
+        if self._is_unmodeled_container(container):
+            self._mark("incomplete", "CONTAINER_UNMODELED", "APPENDS")
+            self.stack = self.stack[:index - 1] + [container]
+            return
         if not isinstance(value, list):
             raise VMError("APPENDS target is not a list")
         items = self.stack[index + 1:]
@@ -547,6 +568,11 @@ class VirtualMachine:
         key_obj = self.stack[-2]
         val_obj = self.stack[-1]
         mapping = self._unwrap(container)
+        if self._is_unmodeled_container(container):
+            self._mark("incomplete", "CONTAINER_UNMODELED", "SETITEM")
+            self.stack.pop(); self.stack.pop(); self.stack.pop()
+            self.stack.append(container)
+            return
         if not isinstance(mapping, dict):
             raise VMError("SETITEM target is not a dict")
         key = self._unwrap(key_obj)
@@ -568,6 +594,10 @@ class VirtualMachine:
             raise VMError("SETITEMS requires a container below MARK")
         container = self.stack[index - 1]
         mapping = self._unwrap(container)
+        if self._is_unmodeled_container(container):
+            self._mark("incomplete", "CONTAINER_UNMODELED", "SETITEMS")
+            self.stack = self.stack[:index - 1] + [container]
+            return
         if not isinstance(mapping, dict):
             raise VMError("SETITEMS target is not a dict")
         items = self.stack[index + 1:]
@@ -651,11 +681,11 @@ class VirtualMachine:
             is_sink = True
         if is_sink:
             self._add_finding(func_name, items[0] if items else TaintedObject(None))
-            self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True))
+            self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True, opaque=True))
             return
         if target is None:
             self._mark("incomplete", "UNRESOLVED_GLOBAL", func_name)
-        self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True))
+        self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True, opaque=True))
 
     # ================= 栈指令 =================
 

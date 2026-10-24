@@ -57,6 +57,13 @@ class ContainerSemantics(unittest.TestCase):
         self.assertIs(stored, item)
         self.assertTrue(vm.stack[-1].is_tainted)
 
+    def test_mockobject_container_is_unmodeled_not_invalid(self):
+        vm = VirtualMachine()
+        vm.stack = [TaintedObject(MockObject("DotDict")), TaintedObject("k"), TaintedObject("v")]
+        vm.handle_setitem(None)
+        self.assertEqual(vm.analysis_status, "incomplete")
+        self.assertIn("CONTAINER_UNMODELED", vm.reason_codes)
+
     def test_setitem_preserves_value_identity(self):
         vm = VirtualMachine()
         value = TaintedObject("v", is_tainted=True)
