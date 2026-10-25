@@ -77,16 +77,21 @@ def picklescan(path):
     infected = num(r"Infected files:\s*(\d+)", out)
     parse_error = ("ERROR: parsing pickle" in out) or ("ERROR: parsing pickle" in err)
     found = [line.strip() for line in out.splitlines() if "FOUND" in line]
+    detected = (dangerous or 0) > 0 or (infected or 0) > 0
     if code == 0 and not parse_error:
         status = "success"
-    elif parse_error or code == 2:
+    elif code == 1 and detected:
+        status = "success"
+    elif code == 2 and detected:
+        status = "partial"
+    elif parse_error and detected:
         status = "partial"
     else:
         status = "error"
     if dangerous is None and infected is None:
         positive = None
         status = "error"
-    elif (dangerous or 0) > 0 or (infected or 0) > 0:
+    elif detected:
         positive = 1
     elif not parse_error and code == 0:
         positive = 0
@@ -133,9 +138,12 @@ def modelscan(path):
     errors = data.get("errors", [])
     scanned = summary.get("scanned", {}).get("total_scanned", 0)
     total = summary.get("total_issues", len(issues))
-    status = "success"
-    if errors or not scanned:
+    if not scanned and not errors:
+        status = "unsupported"
+    elif errors:
         status = "partial"
+    else:
+        status = "success"
     if total > 0:
         positive = 1
     elif total == 0 and not errors and scanned:
