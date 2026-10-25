@@ -112,7 +112,7 @@ def modelscan(path):
     fd, tmp = tempfile.mkstemp(suffix=".json")
     os.close(fd)
     try:
-        cp = subprocess.run([MODELSCAN, "scan", "-p", path, "-r", "json", "-o", tmp, "-l", "ERROR"],
+        cp = subprocess.run([MODELSCAN, "scan", "-p", path, "-r", "json", "-o", tmp, "-l", "ERROR", "--show-skipped"],
                             capture_output=True, text=True, timeout=TIMEOUT)
         wall = time.perf_counter() - t0
         data = None
@@ -152,7 +152,8 @@ def modelscan(path):
         positive = None
     return {
         "native": {"total_issues": total, "issues": issues, "errors": errors,
-                   "scanned": scanned, "severity": summary.get("total_issues_by_severity", {}),
+                   "scanned": scanned, "skipped": summary.get("skipped", {}),
+                   "severity": summary.get("total_issues_by_severity", {}),
                    "stdout_tail": cp.stdout[-500:]},
         "positive": positive, "status": status, "exit_code": cp.returncode,
         "wall_s": wall, "error": None, "includes_process_start": True,
