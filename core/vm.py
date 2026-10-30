@@ -468,6 +468,21 @@ class VirtualMachine:
             return None
         return TaintedObject(value, is_tainted=False)
 
+    def _is_opaque_callable_target(self, obj):
+        """True only when a value used as a call target is an unmodeled return.
+
+        This is a value-semantic check: ordinary containers, resolved
+        MockObjects, and constructor results do not carry the opaque flag.
+        A plain unresolved GLOBAL keeps its existing UNRESOLVED_GLOBAL path.
+        """
+        if isinstance(obj, UnknownValue):
+            return True
+        if not isinstance(obj, TaintedObject):
+            return False
+        if isinstance(obj.value, UnknownValue):
+            return True
+        return bool(getattr(obj, 'opaque', False))
+
     def handle_reduce(self, arg):
         self._require(2, "REDUCE")
         args_obj = self.stack.pop()
@@ -475,6 +490,13 @@ class VirtualMachine:
         target_func = func_obj.value if hasattr(func_obj, 'value') else func_obj
         unresolved = (getattr(func_obj, 'resolution', 'resolved') == 'unresolved'
                       or isinstance(target_func, UnknownValue))
+        if self._is_opaque_callable_target(func_obj):
+            op = self.current_op or {}
+            detail = ("opaque return used as call target; opcode=%s pos=%s source=%s value=%r"
+                      % (op.get("name"), op.get("pos"),
+                         getattr(func_obj, "source_info", "Unknown"),
+                         getattr(func_obj, "value", func_obj)))
+            self._open_unknown("UNRESOLVED_CALL_TARGET", detail)
 
         if hasattr(args_obj, 'is_tainted') and args_obj.is_tainted:
             source = getattr(args_obj, 'source_info', 'unknown')
