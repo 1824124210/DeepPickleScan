@@ -39,6 +39,26 @@ class TaintedObject:
         return f"{tag} {val_str}"
 
 
+def unresolvable_call_target(obj, extra_probe=None):
+    """True when a REDUCE target cannot be pinned to a concrete object (a4b rule).
+
+    base 值模型：``UnknownValue``、包着 ``UnknownValue`` 的 ``TaintedObject``、
+    或带 ``opaque`` 标记的 ``TaintedObject``。``extra_probe`` 让另一种值模型
+    （state 引擎的 ``Unknown`` / 未解析 ``Node``）把自己的"不确定"情形接进来，
+    规则只写这一份，不复制粘贴。
+    """
+    if isinstance(obj, UnknownValue):
+        return True
+    if isinstance(obj, TaintedObject):
+        if isinstance(obj.value, UnknownValue):
+            return True
+        if bool(getattr(obj, "opaque", False)):
+            return True
+    if extra_probe is not None and extra_probe(obj):
+        return True
+    return False
+
+
 class VirtualMachine:
     _STATUS_ORDER = {"complete": 0, "incomplete": 1, "invalid": 2, "error": 3, "timeout": 4}
 
@@ -513,19 +533,8 @@ class VirtualMachine:
         return TaintedObject(value, is_tainted=False)
 
     def _is_opaque_callable_target(self, obj):
-        """True only when a value used as a call target is an unmodeled return.
-
-        This is a value-semantic check: ordinary containers, resolved
-        MockObjects, and constructor results do not carry the opaque flag.
-        A plain unresolved GLOBAL keeps its existing UNRESOLVED_GLOBAL path.
-        """
-        if isinstance(obj, UnknownValue):
-            return True
-        if not isinstance(obj, TaintedObject):
-            return False
-        if isinstance(obj.value, UnknownValue):
-            return True
-        return bool(getattr(obj, 'opaque', False))
+        """a4b 规则，见模块级 ``unresolvable_call_target``（与 state 引擎共用）。"""
+        return unresolvable_call_target(obj)
 
     def handle_reduce(self, arg):
         self._require(2, "REDUCE")
