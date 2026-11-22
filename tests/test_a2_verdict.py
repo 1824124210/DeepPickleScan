@@ -74,7 +74,7 @@ class CallPathTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "UNRESOLVED")
 
     def test_newobj_ex_call(self):
-        data = PROTO2 + OS_SYSTEM + ONE_PLUS_2 + TUPLE1 + b"}" + b"\x82" + STOP
+        data = PROTO2 + OS_SYSTEM + ONE_PLUS_2 + TUPLE1 + b"}" + b"\x92" + STOP
         self.assert_call(run_base(data), "NEWOBJ_EX")
 
     def test_build_setstate_call(self):
@@ -83,12 +83,13 @@ class CallPathTests(unittest.TestCase):
         data = PROTO2 + b"cos\nenviron\n" + state + b"b" + b"}" + b"b" + STOP
         self.assert_call(run_base(data), "BUILD_SETSTATE")
 
-    def test_getattr_reference(self):
-        # builtins.getattr(内置模块, 'eval') 只取对象
-        data = (PROTO2 + os_getattr("eval") + STOP)
+    def test_stack_global_reference(self):
+        # STACK_GLOBAL 取对象、不调用： builtins  eval 
+        data = PROTO2 + b"\x8c\x08builtins\x8c\x04eval\x93" + STOP
         result = run_base(data)
         self.assertEqual(result["verdict"], "UNRESOLVED")
-        self.assertTrue(any(f["kind"] == "reference" for f in result["findings"]))
+        self.assertEqual([f["kind"] for f in result["findings"]], ["reference"])
+        self.assertEqual(result["findings"][0]["via"], "STACK_GLOBAL")
 
     def test_state_engine_has_kind(self):
         knowledge = default_knowledge()
@@ -96,21 +97,6 @@ class CallPathTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "MALICIOUS")
         self.assertTrue(all("kind" in f for f in result["findings"]))
         self.assertIn(result["verdict"], ("MALICIOUS", "UNRESOLVED"))
-
-
-def os_getattr(*names):
-    """构造 builtins.getattr(<模块>, 'name')：用 pydoc.locate 拿到 builtins 模块太绕，
-    这里直接用 KB 里的 builtins 模块：GLOBAL builtins map 拿到 MockObject 当容器是不对的，
-    所以改用 importlib.import_module('builtins')。"""
-    import struct
-    out = b"cimportlib\nimport_module\n"
-    payload = b"builtins"
-    out += b"X" + struct.pack("<I", len(payload)) + payload
-    out += b"\x85"          # TUPLE1
-    out += b"R"             # REDUCE -> env['builtins']
-    out += b"cbuiltins\ngetattr\n"
-    out += b"R"             # 再 REDUCE：getattr(module, name) —— 但缺 name
-    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -147,14 +133,24 @@ class ResourceLimitTests(unittest.TestCase):
                           "max_total_items")
 
     def test_nested_pickle_depth(self):
-        # 逐层嵌套 pickle.loads(字节)：最内层是一个整数
-        payload = b"\x80\x02K\x01."                       # 纯整数，最内层
-        for _ in range(3):
-            payload = (b"\x80\x02c_pickle\nloads\nX"
-                       + len(payload).to_bytes(4, "little") + payload + TUPLE1 + b"R.")
-        result = run_base(payload, limits={"max_nested_pickle_depth": 1})
+        # 外层 pickle 调用 _pickle.loads(内层字节)；把嵌套深度上限设成 0，第一层就该被拒。
+        # 协议 4 + SHORT_BINBYTES（C）：装的是原始字节，不是文本
+        inner = b"\x80\x02K\x01."                    # 内层：只是一个整数 1
+        data = (b"\x80\x04" + b"c_pickle\nloads\nC" + bytes([len(inner)])
+                + inner + TUPLE1 + b"R" + STOP)
+        result = run_base(data, limits={"max_nested_pickle_depth": 0})
         self.assertIn("RESOURCE_LIMIT_MAX_NESTED_PICKLE_DEPTH", result["reason_codes"])
         self.assertEqual(result["analysis_status"], "incomplete")
+
+    def test_nested_pickle_is_analysed_within_depth(self):
+        # 深度允许时，内层能被静态解析（这里内层只是一个整数，不应产生 call finding）
+        inner = b"\x80\x02K\x01."
+        data = (b"\x80\x04" + b"c_pickle\nloads\nC" + bytes([len(inner)])
+                + inner + TUPLE1 + b"R" + STOP)
+        result = run_base(data, limits={"max_nested_pickle_depth": 1})
+        self.assertNotIn("RESOURCE_LIMIT_MAX_NESTED_PICKLE_DEPTH", result["reason_codes"])
+        # _pickle.loads 本身就是 sink，所以判定是 MALICIOUS；这里只证明内层被解析且没炸。
+        self.assertEqual([f["sink"] for f in result["findings"]], ["_pickle.loads"])
 
     def test_limits_are_reported_in_hits(self):
         vm = VirtualMachine(limits={"max_ops": 5})
@@ -170,7 +166,7 @@ class ResourceLimitTests(unittest.TestCase):
             VirtualMachine(limits={"max_bogus": 1})
 
     def test_state_engine_shares_limits(self):
-        result = run_state(PROTO2 + b"\x88" * 200 + STOP, limits={"max_ops": 100})
+        result = run_state(PROTO2 + b"K\x01" * 200 + STOP, limits={"max_ops": 100})
         self.assertIn("RESOURCE_LIMIT_MAX_OPS", result["reason_codes"])
 
     def test_defaults_are_the_documented_ones(self):
