@@ -34,6 +34,8 @@ CONFIGS = {
     # 任务 09：A4 之后的两个主配置
     "v2_default": ("base", "composed", "torch"),
     "v2_no_kb": ("base", "composed", None),
+    # 任务 10：返回摘要消融（关掉 lookup/composed，只留 torch KB）
+    "v2_no_summary": ("base", "none", "torch"),
 }
 
 FIELDS = ["file", "set", "sha256", "container", "verdict", "verdict_reasons",
