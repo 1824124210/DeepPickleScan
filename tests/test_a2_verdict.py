@@ -228,6 +228,15 @@ class VerdictTests(unittest.TestCase):
         self.assertIn("reference_only:builtins.eval", joined)
         self.assertIn("reason:RESOURCE_LIMIT_MAX_OPS", joined)
 
+    def test_invalid_status_is_not_clean(self):
+        # 9.1：SETITEM 的 key 不可哈希 -> VMError -> analysis_status="invalid"；
+        # 旧实现只看 incomplete，会让它落到 CLEAN。
+        data = PROTO2 + b"}" + b"]" + b"K\x01" + b"s" + STOP
+        result = run_base(data)
+        self.assertEqual(result["analysis_status"], "invalid")
+        self.assertEqual(result["verdict"], "UNRESOLVED")
+        self.assertIn("status_invalid", result["verdict_reasons"])
+
     def test_verdict_fields_present(self):
         result = run_base(PROTO2 + b"N" + STOP)
         self.assertEqual(set(result), set(API_KEYS))

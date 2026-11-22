@@ -13,7 +13,8 @@
 ``UNRESOLVED``
     没有上面那种 finding，但存在下列任一情况（fail-closed：只要拿不到确定结论就不
     放行）：
-      1. ``analysis_status == "incomplete"``（含 error/timeout/invalid 之外的更坏状态）；
+      1. ``analysis_status`` 不等于 ``"complete"``（incomplete / invalid / error / timeout
+         以及以后新增的任何状态），reason 记 ``status_<值>``；
       2. 调用了未建模的可调用对象（reason ``UNRESOLVED_CALL_TARGET``）；
       3. 出现不支持的 opcode（reason ``UNSUPPORTED_OPCODE``）；
       4. 触发资源上限（reason ``RESOURCE_LIMIT_*``）；
@@ -73,8 +74,10 @@ def verdict(scan_result):
     reasons = []
     for finding in calls:
         reasons.append("dangerous_call:%s" % finding.get("sink"))
-    if status == "incomplete":
-        reasons.append("status_incomplete")
+    # 9.1：任何不等于 complete 的状态都判 UNRESOLVED（fail-closed），
+    # 包括 invalid / error / timeout 以及以后新增的状态。
+    if status and status != "complete":
+        reasons.append("status_%s" % status)
     for code in codes:
         if code in UNRESOLVED_CODES or str(code).startswith("RESOURCE_LIMIT_"):
             reasons.append("reason:%s" % code)
