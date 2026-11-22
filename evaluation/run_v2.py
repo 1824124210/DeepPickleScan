@@ -27,10 +27,13 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 CONFIGS = {
-    "base_none": ("base", "none"),
-    "base_lookup": ("base", "lookup"),
-    "base_composed": ("base", "composed"),
-    "state": ("state", "none"),
+    "base_none": ("base", "none", None),
+    "base_lookup": ("base", "lookup", None),
+    "base_composed": ("base", "composed", None),
+    "state": ("state", "none", None),
+    # 任务 09：A4 之后的两个主配置
+    "v2_default": ("base", "composed", "torch"),
+    "v2_no_kb": ("base", "composed", None),
 }
 
 FIELDS = ["file", "set", "sha256", "container", "verdict", "verdict_reasons",
@@ -93,7 +96,7 @@ def _merge(results):
 def child(config, path):
     from core.api import scan_bytes
 
-    engine, mode = CONFIGS[config]
+    engine, mode, model_kb = CONFIGS[config]
     t0 = time.perf_counter()
     with open(path, "rb") as f:
         data = f.read()
@@ -101,9 +104,10 @@ def child(config, path):
     streams = _streams(data)
     results, counters = [], []
     for container, member, payload in streams:
-        kwargs = {"summary_mode": mode} if engine == "base" else {"state_mode": "state"}
+        kwargs = ({"summary_mode": mode, "model_kb": model_kb} if engine == "base"
+                  else {"state_mode": "state"})
         results.append(scan_bytes(payload, engine=engine, **kwargs))
-        counters.append(_counters(payload, engine, mode))
+        counters.append(_counters(payload, engine, mode, model_kb))
     merged = _merge(results) or {}
     counter = {
         "op_count": sum(c.get("op_count", 0) for c in counters),
@@ -142,7 +146,7 @@ def _rss():
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
 
-def _counters(payload, engine, mode):
+def _counters(payload, engine, mode, model_kb=None):
     """再跑一遍引擎对象，读资源计数（scan_result 里没有这些字段；不改 core/）。"""
     import pickletools
     from core.parser import PickleParser
@@ -152,7 +156,7 @@ def _counters(payload, engine, mode):
         return {}
     if engine == "base":
         from core.vm import VirtualMachine
-        vm = VirtualMachine(summary_mode=mode)
+        vm = VirtualMachine(summary_mode=mode, model_kb=model_kb)
     else:
         from core.state_engine import StateVM, default_knowledge
         vm = StateVM(default_knowledge())
