@@ -127,6 +127,13 @@ class ResourceLimitTests(unittest.TestCase):
         self.assert_limit(run_base(PROTO2 + body + STOP, limits={"max_memo_entries": 20}),
                           "max_memo_entries")
 
+    def test_state_engine_memo_limit(self):
+        # 6.x 遗留：state 引擎只登记 30 个 opcode，memo 炸弹要用 BININT1+BINPUT
+        body = b"".join(b"K\x01" + bytes([0x71, i]) for i in range(40))
+        result = run_state(PROTO2 + body + STOP, limits={"max_memo_entries": 20})
+        self.assertIn("RESOURCE_LIMIT_MAX_MEMO_ENTRIES", result["reason_codes"])
+        self.assertEqual(result["analysis_status"], "incomplete")
+
     def test_max_total_items(self):
         body = b"\x88" + TUPLE1 * 30
         self.assert_limit(run_base(PROTO2 + body + STOP, limits={"max_total_items": 10}),
