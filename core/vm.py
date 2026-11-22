@@ -413,6 +413,12 @@ class VirtualMachine:
             self._record_reason("REFERENCE_ONLY", str(sink))
         return self.findings[-1]
 
+    def _is_dangerous_target(self, target, name):
+        """单个函数决定"这个目标算不算危险"；state 引擎通过覆写它接入自己的 risk 集合。"""
+        if hasattr(target, 'is_dangerous') and target.is_dangerous:
+            return True
+        return SecurityPolicy.is_sink(name)
+
     def _on_call(self, target, args, kwargs=None, via=None, finding_args=None):
         """**唯一的调用门控**：任何会产生调用的 opcode 都必须走这里。
 
@@ -425,11 +431,7 @@ class VirtualMachine:
         name = target.name if isinstance(target, MockObject) else str(target)
         self.called_targets.add(name)
         self.call_via_counts[via] = self.call_via_counts.get(via, 0) + 1
-        is_sink = False
-        if hasattr(target, 'is_dangerous') and target.is_dangerous:
-            is_sink = True
-        elif SecurityPolicy.is_sink(name):
-            is_sink = True
+        is_sink = self._is_dangerous_target(target, name)
         # 嵌套 pickle 的静态探针与 sink 判定无关：pickle.loads 自己就是 sink，
         # 但它的字节参数仍要按 max_nested_pickle_depth 解析。
         self._probe_nested_pickle(target, args, via=via)
@@ -1196,4 +1198,5 @@ class VirtualMachine:
     # ================= 兼容旧接口 =================
 
     def trigger_alarm(self, func_name, args):
-        self._add_finding(func_name, args)
+        """兼容旧接口：显式要求记一次报警（不是 opcode 调用路径）。"""
+        self._on_call(func_name, args, via="TRIGGER_ALARM")

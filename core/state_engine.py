@@ -165,6 +165,12 @@ class StateVM(VirtualMachine):
 
     # ---------------- 状态与失败 ----------------
 
+    def _is_dangerous_target(self, target, name):
+        """state 引擎的危险集合来自 knowledge["dangerous"]（与 base 的 KB 同源）。"""
+        if name in self.risk:
+            return True
+        return super()._is_dangerous_target(target, name)
+
     def fail(self, reason, invalid=False):
         self.events.append({"reason": reason, "pos": (self.current_op or {}).get("pos")})
         self._mark("invalid" if invalid else "incomplete", reason)
@@ -261,8 +267,9 @@ class StateVM(VirtualMachine):
         name = t.id if isinstance(t, Node) and t.kind == "callable" else None
         self.calls.append({"target": name, "args": describe(args),
                            "pos": (self.current_op or {}).get("pos")})
-        if name in self.risk:
-            self._add_finding(name, args)
+        if name is not None:
+            # 6.1/C2：state 引擎的调用也走同一个门控；危险集合由下面的覆写接入。
+            self._on_call(name, args, via="REDUCE")
         if name == "builtins.getattr" and len(args) == 2:
             return self.attr(*args)
         if name in ("builtins.len", "builtins.str") and len(args) == 1 and type(args[0]) is str:
