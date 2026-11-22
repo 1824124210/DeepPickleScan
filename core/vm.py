@@ -791,7 +791,10 @@ class VirtualMachine:
     }
 
     def _try_construct(self, target_func, args_obj):
-        factory = self._SAFE_CTORS.get(str(target_func))
+        # 10.3：MockObject 的 str() 带 [Mock]/[DANGER] 前缀，查表必须用规范名
+        target_name = (target_func.name if isinstance(target_func, MockObject)
+                       else str(target_func))
+        factory = self._SAFE_CTORS.get(target_name)
         if factory is None:
             return None
         raw = self._unwrap(args_obj)
