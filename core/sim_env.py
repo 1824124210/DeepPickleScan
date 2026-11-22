@@ -27,6 +27,13 @@ def init_simulation_env():
             env[module_name] = MockObject(module_name)
         env[module_name].add_attr(attr_name, MockObject(f"{module_name}.{attr_name}", is_dangerous=True))
 
+    def register_benign(module_name, attr_name):
+        """10.2：注册到 env（可被解析、可被摘要/状态机使用），但**不是** sink。"""
+        if module_name not in env:
+            env[module_name] = MockObject(module_name)
+        env[module_name].add_attr(attr_name, MockObject(f"{module_name}.{attr_name}",
+                                                        is_dangerous=False))
+
     # --- 1. 基础高危 ---
     obj_os = MockObject('os')
     for func in ['system', 'popen', 'spawnl', 'execl', 'execv']:
@@ -113,12 +120,20 @@ def init_simulation_env():
     register_dangerous('pickle', 'loads')
     register_dangerous('_pickle', 'loads')
 
-    # === [V2.2 新增激进规则] ===
-    # 针对 zhenduan.py 发现的剩余顽固分子
-    # 风险提示：torch.LongStorage 可能会误报，但为了冲分，拼了！
-    register_dangerous('torch', 'LongStorage') 
+    # === [V2.2 新增激进规则] —— 任务 10 / 10.2 重新按语义处理 ===
+    # 保留为 sink：numpy.testing._private.utils.runstring 内部就是 exec(s, d)
+    #   （numpy/testing/_private/utils.py: def runstring(s, d): exec(s, d)），真 exec 跳板。
     register_dangerous('numpy.testing._private.utils', 'runstring')
-    register_dangerous('functools', 'partial') # 很多攻击用 partial 包装危险函数
-    register_dangerous('types', 'FunctionType') # 代码注入常用
+    # 不再是 sink（仍留在 env 里，可被解析/摘要）：
+    #   torch.LongStorage 只是字节缓冲区句柄（torch/storage.py），构造与传递不执行代码，
+    #     由 model_kb="torch" 的重建知识库建模；
+    #   functools.partial 是包装器（CPython Lib/functools.py: partial.__new__ 只保存
+    #     func/args/kwargs，不调用），交给返回摘要处理绑定，真正的目标调用时再由门控判定；
+    #   types.FunctionType 只从 code object 构造函数对象（CPython Objects/funcobject.c:
+    #     PyFunction_NewWithQualName 不执行字节码）；它本身不是 sink，真的被调用时
+    #     由门控按未建模目标处理（UNRESOLVED）。
+    register_benign('torch', 'LongStorage')
+    register_benign('functools', 'partial')
+    register_benign('types', 'FunctionType')
 
     return env

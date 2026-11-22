@@ -202,7 +202,9 @@ class StateControlTests(unittest.TestCase):
         self.assertEqual(len(KNOWLEDGE["modules"]), 39)
         self.assertEqual(len(KNOWLEDGE["symbols"]), 70)
         self.assertEqual(len(KNOWLEDGE["bindings"]), 70)
-        self.assertEqual(len(KNOWLEDGE["dangerous"]), 65)
+        # 10.2：functools.partial / types.FunctionType / torch.LongStorage 不再是 sink
+        #（仍注册在 env 里，只是不标记危险），危险条目 65 -> 62。
+        self.assertEqual(len(KNOWLEDGE["dangerous"]), 62)
         self.assertEqual(len(KNOWLEDGE["catalog"]), 14)
         self.assertEqual(len(KNOWLEDGE["private_modules"]), 2)
         self.assertEqual(len(KNOWLEDGE["critical_sinks"]), 42)
