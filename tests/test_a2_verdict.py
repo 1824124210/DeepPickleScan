@@ -255,5 +255,56 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(run_state(PROTO2 + b"K\x01" + STOP)["verdict"], "CLEAN")
 
 
+# --------------------------------------------------------------------------- #
+# 9.2 解析器语义：pydoc.locate / builtins.getattr / importlib.import_module 不是 sink
+# --------------------------------------------------------------------------- #
+class ResolverTests(unittest.TestCase):
+    @staticmethod
+    def located(dotted):
+        payload = dotted.encode()
+        return (b"c_pydoc\nlocate\nX" + len(payload).to_bytes(4, "little") + payload + b"\x85R")
+
+    @staticmethod
+    def imported(module):
+        payload = module.encode()
+        return (b"cimportlib\nimport_module\nX" + len(payload).to_bytes(4, "little")
+                + payload + b"\x85R")
+
+    def test_locate_unresolvable_stays_unresolved(self):
+        # 默认 KB 的 env 里没有 pydoc 模块（`GLOBAL pydoc locate` 不可解析），
+        # 所以 locate 只会走 UNRESOLVED_GLOBAL -> UNRESOLVED，绝不判 CLEAN。
+        result = run_base(PROTO2 + self.located("os.system") + ONE_PLUS_2 + TUPLE1 + b"R" + STOP,
+                          summary_mode="composed")
+        self.assertEqual(result["verdict"], "UNRESOLVED")
+        self.assertFalse(any(f["kind"] == "call" for f in result["findings"]))
+
+    def test_import_module_then_getattr_then_call(self):
+        data = (PROTO2 + b"cbuiltins\ngetattr\n" + self.imported("os")
+                + b"X\x06\x00\x00\x00system" + b"\x86R"
+                + ONE_PLUS_2 + TUPLE1 + b"R" + STOP)
+        result = run_base(data, summary_mode="composed")
+        self.assertEqual(result["verdict"], "MALICIOUS")
+        self.assertIn("os.system", [f["sink"] for f in result["findings"]])
+
+    def test_import_module_getattr_reference_only(self):
+        data = (PROTO2 + b"cbuiltins\ngetattr\n" + self.imported("os")
+                + b"X\x06\x00\x00\x00system" + b"\x86R" + STOP)
+        result = run_base(data, summary_mode="lookup")
+        self.assertEqual(result["verdict"], "UNRESOLVED")
+        self.assertEqual([f["kind"] for f in result["findings"]], ["reference"])
+        self.assertEqual(result["findings"][0]["sink"], "os.system")
+
+    def test_none_mode_is_the_ablation_baseline(self):
+        # none 模式不做解析：importlib.import_module 本身在 KB 的危险条目里 -> 直接算危险调用
+        data = PROTO2 + self.imported("os") + STOP
+        result = run_base(data, summary_mode="none")
+        self.assertEqual(result["verdict"], "MALICIOUS")
+        self.assertIn("importlib.import_module", [f["sink"] for f in result["findings"]])
+        # 同样的字节在 composed 下不再产生 call finding（解析器不是 sink）
+        composed = run_base(data, summary_mode="composed")
+        self.assertEqual(composed["verdict"], "CLEAN")
+        self.assertEqual(composed["findings"], [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

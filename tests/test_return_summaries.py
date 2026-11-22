@@ -69,7 +69,9 @@ class ReturnSummaryTests(unittest.TestCase):
             with self.subTest(name=name):
                 vm, result = scan(cases()[name]["data"])
                 self.assertEqual(result["analysis_status"], "incomplete")
-                self.assertIn("SUMMARY_PRECONDITION_UNMET", result["reason_codes"])
+                # 9.2 起：解析器还原不了目标时记 UNRESOLVED_CALL_TARGET（原来是
+                # SUMMARY_PRECONDITION_UNMET），因为这是"未解析的调用目标"而不是"摘要前提不满足"。
+                self.assertIn("UNRESOLVED_CALL_TARGET", result["reason_codes"])
 
     def test_changed_constant_and_memo_index(self):
         # 这些常量与 memo 下标都没在固定控制集里用过。
@@ -77,7 +79,10 @@ class ReturnSummaryTests(unittest.TestCase):
         vm, result = scan(b"\x80\x02" + call(target, value("6 * 7")) + b".")
         self.assertEqual(vm.call_log[-1]["target"], "builtins.eval")
         self.assertEqual(vm.call_log[-1]["args"], ["6 * 7"])
-        self.assertEqual(len(result["findings"]), 2)  # locate 的警告 + 解析出的实际调用
+        # 9.2 起：pydoc.locate 本身不再产生 call finding（解析器不是 sink），
+        # 只剩还原出来的那次实际调用 -> 1 条。
+        self.assertEqual(len(result["findings"]), 1)
+        self.assertEqual(result["findings"][0]["sink"], "builtins.eval")
 
     def test_bound_argument_order_without_execution(self):
         expr = call(partial(partial(glob("builtins", "len"), value("first")),

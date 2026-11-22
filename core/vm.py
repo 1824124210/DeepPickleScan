@@ -57,6 +57,11 @@ NESTED_PICKLE_TARGETS = ("pickle.loads", "_pickle.loads", "cPickle.loads",
                          "pickle.load", "_pickle.load")
 
 
+# 9.2 解析器：它们本身不是 sink，返回值才是目标对象。
+RESOLVERS = ("pydoc.locate", "builtins.getattr", "__builtin__.getattr",
+             "importlib.import_module", "builtins.__import__", "__builtin__.__import__")
+
+
 def unresolvable_call_target(obj, extra_probe=None):
     """True when a REDUCE target cannot be pinned to a concrete object (a4b rule).
 
@@ -412,6 +417,11 @@ class VirtualMachine:
         else:
             self._record_reason("REFERENCE_ONLY", str(sink))
         return self.findings[-1]
+
+    def _is_resolver(self, target_func):
+        """9.2：这个调用是不是"解析器"（把字符串/属性还原成目标对象）。"""
+        name = target_func.name if isinstance(target_func, MockObject) else str(target_func)
+        return name in RESOLVERS
 
     def _is_dangerous_target(self, target, name):
         """单个函数决定"这个目标算不算危险"；state 引擎通过覆写它接入自己的 risk 集合。"""
@@ -781,13 +791,20 @@ class VirtualMachine:
                 "source": source,
             })
 
-        # 6.1：唯一的调用门控，sink 判定只在这里做一次。
-        is_sink = self._on_call(target_func, args_obj, via="REDUCE")
-
-        # 返回摘要与 sink 判定互不影响：pydoc.locate / importlib.import_module
-        # 本身就在 KB 的危险条目里，既要出 finding，也要把返回的调用目标还原出来
-        # （原型 recovery_vm.py 也是先算摘要、再走生产的 sink 逻辑）。
+        # 返回摘要先算：9.2 起解析器（locate/getattr/import_module/__import__）
+        # 在 lookup/composed 模式下不是 sink，它们只负责把目标对象还原出来。
         modeled, replacement = self._apply_summary(target_func, args_raw)
+        resolver = modeled and self._is_resolver(target_func)
+
+        # 6.1：唯一的调用门控，sink 判定只在这里做一次。
+        if resolver:
+            # 解析器本身被调用了，但它不是 sink：记进 called_targets 以免
+            # _finalize 把它的 GLOBAL 引用误报成 reference finding。
+            self.called_targets.add(target_func.name if isinstance(target_func, MockObject)
+                                    else str(target_func))
+            is_sink = False
+        else:
+            is_sink = self._on_call(target_func, args_obj, via="REDUCE")
 
         if is_sink:
             pass  # finding 已由 _on_call 记录（kind=call）
@@ -810,10 +827,17 @@ class VirtualMachine:
                 # 摘要成功：撤下 a4b 为 opaque 目标登记的 unknown，避免"假 incomplete"。
                 if opaque_token is not None:
                     self._resolve_unknown(opaque_token, "summary:%s" % name)
+                # 9.2：还原出来的目标如果本身危险，先记"取得"；之后被调用时由门控
+                # 覆盖（called_targets 命中后 _finalize 不会重复报 reference）。
+                resolved_name = getattr(replacement, 'name', None)
+                if getattr(replacement, 'is_dangerous', False) and isinstance(resolved_name, str):
+                    self._remember_reference(resolved_name, "SUMMARY:%s" % name, True)
                 self.stack.append(TaintedObject(replacement, is_tainted=True,
                                                 source_info="summary:" + name))
             else:
-                token = self._open_unknown("SUMMARY_PRECONDITION_UNMET", name)
+                # 9.2：解析器还原不了 -> 明确的"未解析调用目标"，不放行。
+                token = self._open_unknown(
+                    "UNRESOLVED_CALL_TARGET" if resolver else "SUMMARY_PRECONDITION_UNMET", name)
                 self.stack.append(TaintedObject(UnknownValue("summary", name), is_tainted=True,
                                                 opaque=True, resolution="unresolved",
                                                 unknown_id=token))

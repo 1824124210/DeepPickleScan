@@ -61,9 +61,26 @@ def summarize(mode, target, args, env, catalog):
             return True, catalog.get(args[0])
         return True, None
 
-    if mode == "composed" and name == "importlib.import_module":
-        if len(args) == 1 and args[0] == "builtins":
-            return True, env.get("builtins")
+    # 9.2：importlib.import_module / builtins.__import__ 也是解析器
+    # （lookup 与 composed 都开；none 模式保持历史行为）。
+    if mode in ("lookup", "composed") and name in ("importlib.import_module",
+                                                   "builtins.__import__",
+                                                   "__builtin__.__import__"):
+        if args and isinstance(args[0], str):
+            module = env.get(args[0])
+            if module is not None:
+                return True, module
+        return True, None
+
+    # 9.2：builtins.getattr 作为解析器（第一实参可以是模块对象或模块名）
+    if mode in ("lookup", "composed") and name in ("builtins.getattr", "__builtin__.getattr"):
+        if len(args) == 2:
+            container, attr = args
+            if not isinstance(container, MockObject) and isinstance(container, str):
+                container = env.get(container)
+            if isinstance(container, MockObject) and isinstance(attr, str):
+                if attr in container.attributes:
+                    return True, container.attributes[attr]
         return True, None
 
     if mode == "composed" and name == "functools.partial":
