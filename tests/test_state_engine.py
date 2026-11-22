@@ -20,7 +20,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from core.api import SCAN_RESULT_KEYS, scan_bytes
+from core.api import API_KEYS, SCAN_RESULT_KEYS, scan_bytes
 from core.parser import PickleParser
 from core.state_engine import Node, StateVM, Unknown, default_knowledge
 from summary_fixtures import call, glob, partial, value
@@ -234,12 +234,13 @@ class ScanBytesApiTests(unittest.TestCase):
     def test_base_result_has_all_keys(self):
         data = bytes.fromhex(S01_S04[0][1])
         result = scan_bytes(data, engine="base")
-        self.assertEqual(set(result), set(SCAN_RESULT_KEYS))
+        # 6.4 起 scan_bytes 多返回 verdict / verdict_reasons 两个字段
+        self.assertEqual(set(result), set(API_KEYS))
 
     def test_state_result_has_all_keys(self):
         data = bytes.fromhex(S01_S04[0][1])
         result = scan_bytes(data, engine="state")
-        self.assertEqual(set(result), set(SCAN_RESULT_KEYS))
+        self.assertEqual(set(result), set(API_KEYS))
         self.assertEqual(result["analysis_status"], "complete")
 
     def test_base_wrapper_matches_vm(self):
