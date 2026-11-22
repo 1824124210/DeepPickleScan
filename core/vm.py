@@ -430,8 +430,10 @@ class VirtualMachine:
             is_sink = True
         elif SecurityPolicy.is_sink(name):
             is_sink = True
+        # 嵌套 pickle 的静态探针与 sink 判定无关：pickle.loads 自己就是 sink，
+        # 但它的字节参数仍要按 max_nested_pickle_depth 解析。
+        self._probe_nested_pickle(target, args, via=via)
         if not is_sink:
-            self._probe_nested_pickle(target, args, via=via)
             return False
         payload = args if finding_args is None else finding_args
         if not self.use_taint or getattr(args, 'is_tainted', False):
@@ -445,10 +447,12 @@ class VirtualMachine:
 
         超过 ``max_nested_pickle_depth`` 时报 RESOURCE_LIMIT_NESTED_PICKLE_DEPTH。
         """
-        name = str(target)
+        name = target.name if isinstance(target, MockObject) else str(target)
         if name not in NESTED_PICKLE_TARGETS:
             return
         payload = self._unwrap(args)
+        if isinstance(payload, tuple) and len(payload) == 1:
+            payload = self._unwrap(payload[0])
         if not isinstance(payload, (bytes, bytearray)):
             return
         if self.nested_depth >= self.limits["max_nested_pickle_depth"]:
