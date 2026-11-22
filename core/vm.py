@@ -57,6 +57,9 @@ NESTED_PICKLE_TARGETS = ("pickle.loads", "_pickle.loads", "cPickle.loads",
                          "pickle.load", "_pickle.load")
 
 
+from .torch_kb import (is_benign_global, is_known_call, is_nested_pickle_call,
+                       rebuild_arity_ok)
+
 # 9.2 解析器：它们本身不是 sink，返回值才是目标对象。
 RESOLVERS = ("pydoc.locate", "builtins.getattr", "__builtin__.getattr",
              "importlib.import_module", "builtins.__import__", "__builtin__.__import__")
@@ -86,7 +89,7 @@ class VirtualMachine:
     _STATUS_ORDER = {"complete": 0, "incomplete": 1, "invalid": 2, "error": 3, "timeout": 4}
 
     def __init__(self, use_kb=True, use_taint=False, timeout_s=None, summary_mode="none",
-                 limits=None):
+                 limits=None, model_kb=None):
         if summary_mode not in SUMMARY_MODES:
             raise ValueError("summary_mode must be one of %r" % (SUMMARY_MODES,))
         self.stack = []
@@ -139,6 +142,11 @@ class VirtualMachine:
         self.current_op = None
 
         # 显式未解决项：只有被证明解决时才解除；诊断历史单独保存
+        # 9.3：model_kb="torch" 打开 torch 重建符号的建模（默认 None，不影响旧配置）
+        if model_kb not in (None, "torch"):
+            raise ValueError("model_kb must be None or 'torch'")
+        self.model_kb = model_kb
+
         # 6.3 资源上限（None 表示用默认值；可传 dict 覆盖任意项）
         self.limits = dict(DEFAULT_LIMITS)
         if limits:
@@ -418,6 +426,60 @@ class VirtualMachine:
             self._record_reason("REFERENCE_ONLY", str(sink))
         return self.findings[-1]
 
+    def _torch_call(self, name, args_raw):
+        """torch 重建调用：已知识别符按形状判定；形状不符 -> fail-closed。"""
+        if not is_known_call(name):
+            return False
+        n = len(args_raw) if isinstance(args_raw, tuple) else 1
+        if is_nested_pickle_call(name, n):
+            payload = self._unwrap(args_raw[0]) if isinstance(args_raw, tuple) else None
+            if self._nested_is_clean(payload):
+                self.stack.append(TaintedObject(MockObject("torch.storage", is_dangerous=False),
+                                                is_tainted=False,
+                                                source_info="torch_kb:_load_from_bytes"))
+            else:
+                self._mark("incomplete", "UNRESOLVED_CALL_TARGET", name)
+                self.stack.append(TaintedObject(UnknownValue("load_from_bytes", name),
+                                                is_tainted=True, opaque=True,
+                                                resolution="unresolved"))
+            return True
+        if rebuild_arity_ok(name, n):
+            self.stack.append(TaintedObject(MockObject("torch.Tensor", is_dangerous=False),
+                                            is_tainted=False, source_info="torch_kb:" + name))
+            return True
+        # 已知的 torch 重建入口，但实参形状与 torch 源码签名不符
+        self._mark("incomplete", "TORCH_REBUILD_SHAPE_MISMATCH", name)
+        self.stack.append(TaintedObject(UnknownValue("torch_rebuild", name), is_tainted=True,
+                                        opaque=True, resolution="unresolved"))
+        return True
+
+    def _nested_is_clean(self, payload):
+        """对嵌套 pickle 做静态扫描；只有 CLEAN 且无 finding 才返回 True。"""
+        if not isinstance(payload, (bytes, bytearray)):
+            return False
+        if self.nested_depth >= self.limits["max_nested_pickle_depth"]:
+            self._resource_limit("max_nested_pickle_depth")
+            return False
+        import io as _io
+        from .parser import PickleParser
+        parser = PickleParser(_io.BytesIO(bytes(payload)))
+        if not parser.parse():
+            self._mark("incomplete", "NESTED_PICKLE_UNPARSED", parser.parse_error)
+            return False
+        inner = VirtualMachine(use_kb=self.use_kb, use_taint=self.use_taint, timeout_s=None,
+                               summary_mode=self.summary_mode, limits=self.limits,
+                               model_kb=self.model_kb)
+        inner.nested_depth = self.nested_depth + 1
+        res = inner.run(parser.ops)
+        for finding in res.get("findings", []):
+            self.findings.append(dict(finding, via="NESTED_PICKLE"))
+            if finding.get("kind") == "call":
+                self.scan_result["is_dangerous"] = True
+        self.limit_hits.extend(inner.limit_hits)
+        if inner.findings or res.get("analysis_status") != "complete":
+            return False
+        return True
+
     def _is_resolver(self, target_func):
         """9.2：这个调用是不是"解析器"（把字符串/属性还原成目标对象）。"""
         name = target_func.name if isinstance(target_func, MockObject) else str(target_func)
@@ -674,6 +736,10 @@ class VirtualMachine:
 
         self._record_kb_miss(module_val)
         func_name = f"{module_val}.{name_val}"
+        if self.model_kb == "torch" and is_benign_global(func_name):
+            self.stack.append(TaintedObject(MockObject(func_name, is_dangerous=False),
+                                            is_tainted=False, source_info="torch_kb"))
+            return
         token = self._open_unknown("UNRESOLVED_GLOBAL", func_name)
         self.stack.append(TaintedObject(func_name, is_tainted=False, resolution="unresolved", unknown_id=token))
 
@@ -703,6 +769,10 @@ class VirtualMachine:
         if module is not None:
             self._record_kb_miss(module)
         func_name = f"{module}.{name}" if module else name
+        if self.model_kb == "torch" and is_benign_global(func_name):
+            self.stack.append(TaintedObject(MockObject(func_name, is_dangerous=False),
+                                            is_tainted=False, source_info="torch_kb"))
+            return
         token = self._open_unknown("UNRESOLVED_GLOBAL", func_name)
         self.stack.append(TaintedObject(func_name, is_tainted=False, resolution="unresolved", unknown_id=token))
 
@@ -752,6 +822,11 @@ class VirtualMachine:
         func_obj = self.stack.pop()
         target_func = func_obj.value if hasattr(func_obj, 'value') else func_obj
         args_raw = self._unwrap(args_obj)
+
+        # 9.3：model_kb="torch" 时，torch 的重建函数按实参形状建模成良性调用。
+        if self.model_kb == "torch" and isinstance(target_func, MockObject):
+            if self._torch_call(target_func.name, args_raw):
+                return
 
         # composed 模式：把 partial 已绑定的位置参数补到本次参数之前（与原型一致）。
         if (self.summary_mode == "composed" and isinstance(target_func, Bound)
@@ -914,7 +989,17 @@ class VirtualMachine:
 
     def handle_binpersid(self, arg):
         self._require(1, "BINPERSID")
-        pid = self.stack.pop()
+        pid_obj = self.stack.pop()
+        if self.model_kb == "torch":
+            from .torch_kb import pid_ok
+            pid_value = self._unwrap(pid_obj)
+            if isinstance(pid_value, tuple):
+                pid_value = tuple(self._unwrap(x) for x in pid_value)
+            if pid_ok(pid_value):
+                self.stack.append(TaintedObject(MockObject("torch.storage", is_dangerous=False),
+                                                is_tainted=False, source_info="torch_kb:pid"))
+                return
+        pid = pid_obj
         detail = self._safe_detail(pid)
         self.stack.append(TaintedObject(UnknownValue("persistent_id", detail), is_tainted=True,
                                         source_info="BINPERSID"))

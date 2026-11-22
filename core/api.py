@@ -113,7 +113,7 @@ def _invalid_result(parser):
 
 
 def scan_bytes(data, engine="base", summary_mode="none", state_mode="state",
-               knowledge=None, timeout_s=None, limits=None):
+               knowledge=None, timeout_s=None, limits=None, model_kb=None):
     """Analyse pickle bytes with one engine; never loads the pickle.
 
     ``data`` 必须是 bytes（不接受路径，避免把"扫目录"和"扫字节"混在一起）。
@@ -132,7 +132,8 @@ def scan_bytes(data, engine="base", summary_mode="none", state_mode="state",
         return result
 
     if engine == "base":
-        vm = VirtualMachine(summary_mode=summary_mode, timeout_s=timeout_s, limits=limits)
+        vm = VirtualMachine(summary_mode=summary_mode, timeout_s=timeout_s, limits=limits,
+                            model_kb=model_kb)
     else:
         if knowledge is None:
             knowledge = default_knowledge()
