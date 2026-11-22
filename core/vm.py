@@ -1,6 +1,7 @@
 # core/vm.py (V3.0 - 状态化语义版)
 import time
 from .sim_env import init_simulation_env, MockObject
+from .summaries import Bound, SUMMARY_MODES, build_catalog, summarize
 from analysis.rules import SecurityPolicy
 
 
@@ -41,7 +42,9 @@ class TaintedObject:
 class VirtualMachine:
     _STATUS_ORDER = {"complete": 0, "incomplete": 1, "invalid": 2, "error": 3, "timeout": 4}
 
-    def __init__(self, use_kb=True, use_taint=False, timeout_s=None):
+    def __init__(self, use_kb=True, use_taint=False, timeout_s=None, summary_mode="none"):
+        if summary_mode not in SUMMARY_MODES:
+            raise ValueError("summary_mode must be one of %r" % (SUMMARY_MODES,))
         self.stack = []
         self.memo = {}
         self.use_kb = use_kb
@@ -50,6 +53,18 @@ class VirtualMachine:
         self.deadline = None
 
         self.env = init_simulation_env() if use_kb else {}
+        # 有限返回摘要（默认 none：不改变合并前的任何行为）。
+        # 只有 lookup/composed 才补 builtins.len/str/getattr 这三个符号，
+        # 否则 none 模式的 KB 会变、状态判定也会跟着变。
+        self.summary_mode = summary_mode
+        self.summary_catalog = {}
+        self.call_log = []
+        if summary_mode != "none" and use_kb:
+            builtins_env = self.env.get("builtins")
+            if builtins_env is not None:
+                for name in ("len", "str", "getattr"):
+                    builtins_env.attributes.setdefault(name, MockObject("builtins." + name))
+            self.summary_catalog = build_catalog(self.env)
 
         self.mark_sentinel = object()
         self.scan_result = {
@@ -304,6 +319,35 @@ class VirtualMachine:
         return obj.value if isinstance(obj, TaintedObject) else obj
 
     @staticmethod
+    def _describe_summary(value):
+        """Render a value for the call log (same shape as the prototype)."""
+        value = VirtualMachine._unwrap(value)
+        if isinstance(value, Bound):
+            return {"bound": VirtualMachine._describe_summary(value.target),
+                    "args": [VirtualMachine._describe_summary(x) for x in value.args]}
+        if isinstance(value, MockObject):
+            return {"symbol": value.name}
+        if isinstance(value, UnknownValue):
+            return {"unknown": value.kind}
+        if isinstance(value, (tuple, list)):
+            return [VirtualMachine._describe_summary(x) for x in value]
+        if isinstance(value, (str, int, float, bool)) or value is None:
+            return value
+        return {"type": type(value).__name__}
+
+    def _apply_summary(self, target_func, args_raw):
+        """Try the finite return summaries; return (modeled, replacement)."""
+        if self.summary_mode == "none":
+            return False, None
+        # 逐个元素剥掉 TaintedObject 外壳（原型里是 raw(args[0]) 的等价做法）：
+        # 摘要只认具体的 str / MockObject / Bound，不认包装层。
+        if isinstance(args_raw, tuple):
+            args = tuple(self._unwrap(item) for item in args_raw)
+        else:
+            args = args_raw
+        return summarize(self.summary_mode, target_func, args, self.env, self.summary_catalog)
+
+    @staticmethod
     def _is_opaque(obj):
         value = obj.value if isinstance(obj, TaintedObject) else obj
         if isinstance(value, UnknownValue):
@@ -488,15 +532,33 @@ class VirtualMachine:
         args_obj = self.stack.pop()
         func_obj = self.stack.pop()
         target_func = func_obj.value if hasattr(func_obj, 'value') else func_obj
+        args_raw = self._unwrap(args_obj)
+
+        # composed 模式：把 partial 已绑定的位置参数补到本次参数之前（与原型一致）。
+        if (self.summary_mode == "composed" and isinstance(target_func, Bound)
+                and isinstance(args_raw, tuple)):
+            args_raw = target_func.args + args_raw
+            target_func = target_func.target
+            args_obj = TaintedObject(args_raw, is_tainted=getattr(args_obj, 'is_tainted', False),
+                                     source_info="partial-args")
+            func_obj = TaintedObject(target_func, is_tainted=False,
+                                     source_info="partial-target")
+
         unresolved = (getattr(func_obj, 'resolution', 'resolved') == 'unresolved'
                       or isinstance(target_func, UnknownValue))
+        self.call_log.append({
+            "pos": (self.current_op or {}).get("pos"),
+            "target": target_func.name if isinstance(target_func, MockObject) else None,
+            "args": self._describe_summary(args_raw),
+        })
+        opaque_token = None
         if self._is_opaque_callable_target(func_obj):
             op = self.current_op or {}
             detail = ("opaque return used as call target; opcode=%s pos=%s source=%s value=%r"
                       % (op.get("name"), op.get("pos"),
                          getattr(func_obj, "source_info", "Unknown"),
                          getattr(func_obj, "value", func_obj)))
-            self._open_unknown("UNRESOLVED_CALL_TARGET", detail)
+            opaque_token = self._open_unknown("UNRESOLVED_CALL_TARGET", detail)
 
         if hasattr(args_obj, 'is_tainted') and args_obj.is_tainted:
             source = getattr(args_obj, 'source_info', 'unknown')
@@ -516,6 +578,11 @@ class VirtualMachine:
         elif SecurityPolicy.is_sink(str(target_func)):
             is_sink = True
 
+        # 返回摘要与 sink 判定互不影响：pydoc.locate / importlib.import_module
+        # 本身就在 KB 的危险条目里，既要出 finding，也要把返回的调用目标还原出来
+        # （原型 recovery_vm.py 也是先算摘要、再走生产的 sink 逻辑）。
+        modeled, replacement = self._apply_summary(target_func, args_raw)
+
         if is_sink:
             if not self.use_taint or getattr(args_obj, 'is_tainted', False):
                 self._add_finding(str(target_func), args_obj)
@@ -523,15 +590,31 @@ class VirtualMachine:
                 self._record_reason("TAINT_BLOCKED", str(target_func))
         else:
             self._record_reason("REDUCE_NON_SINK", str(target_func))
-            constructed = self._try_construct(target_func, args_obj)
-            if constructed is not None:
-                token = getattr(func_obj, "unknown_id", None)
-                if token is not None:
-                    self._resolve_unknown(token, "constructor:%s" % str(target_func))
-                self.stack.append(constructed)
-                return
-            if unresolved:
-                self._mark("incomplete", "UNRESOLVED_CALL_TARGET", str(target_func))
+            if not modeled:
+                constructed = self._try_construct(target_func, args_obj)
+                if constructed is not None:
+                    token = getattr(func_obj, "unknown_id", None)
+                    if token is not None:
+                        self._resolve_unknown(token, "constructor:%s" % str(target_func))
+                    self.stack.append(constructed)
+                    return
+                if unresolved:
+                    self._mark("incomplete", "UNRESOLVED_CALL_TARGET", str(target_func))
+
+        if modeled:
+            name = target_func.name if isinstance(target_func, MockObject) else str(target_func)
+            if replacement is not None:
+                # 摘要成功：撤下 a4b 为 opaque 目标登记的 unknown，避免"假 incomplete"。
+                if opaque_token is not None:
+                    self._resolve_unknown(opaque_token, "summary:%s" % name)
+                self.stack.append(TaintedObject(replacement, is_tainted=True,
+                                                source_info="summary:" + name))
+            else:
+                token = self._open_unknown("SUMMARY_PRECONDITION_UNMET", name)
+                self.stack.append(TaintedObject(UnknownValue("summary", name), is_tainted=True,
+                                                opaque=True, resolution="unresolved",
+                                                unknown_id=token))
+            return
 
         func_str = str(target_func)
         if "getattr" in func_str:
