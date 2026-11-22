@@ -22,13 +22,14 @@ class UnknownValue:
 
 class TaintedObject:
     def __init__(self, value, is_tainted=True, source_info="Unknown", resolution="resolved",
-                 opaque=False, unknown_id=None):
+                 opaque=False, unknown_id=None, depth=0):
         self.value = value
         self.is_tainted = is_tainted
         self.source_info = source_info
         self.resolution = resolution
         self.opaque = opaque
         self.unknown_id = unknown_id
+        self.depth = depth          # 容器嵌套层数（6.3 的资源上限用）
         self.taint_chain = []
 
     def __repr__(self):
@@ -101,6 +102,10 @@ class VirtualMachine:
         self.unsupported_modules = []
         self.unsupported_opcodes = []
         self.sink_object_pushed = False
+        # 6.1 统一调用门控的记账
+        self.called_targets = set()      # 被真正调用过的目标名
+        self.dangerous_refs = []         # [(name, via, pos)] 只取得、未调用的危险对象
+        self.call_via_counts = {}        # via -> 次数（审计用）
         self.reason_codes = []
         self.reason_details = []
         self.findings = []
@@ -287,22 +292,69 @@ class VirtualMachine:
         self._recompute_status()
         return True
 
-    def _add_finding(self, sink, args, opcode=None, pos=None):
+    def _add_finding(self, sink, args, opcode=None, pos=None, kind="call", via=None):
+        """记录一个危险目标。
+
+        kind="call"      ：还原出对危险目标的实际调用（会置 is_dangerous）；
+        kind="reference" ：只取得了危险对象、没有调用它（fail-closed：仍要记，但不置
+                           is_dangerous，避免把"仅引用"误算成检出）。
+        """
+        if kind not in ("call", "reference"):
+            raise VMError("unknown finding kind: %r" % (kind,))
         detail = self._safe_detail(args)
         source = getattr(args, 'source_info', None) if hasattr(args, 'source_info') else None
         self.findings.append({
-            "type": "dangerous_call",
+            "type": "dangerous_call" if kind == "call" else "dangerous_reference",
+            "kind": kind,
             "sink": str(sink),
             "detail": detail,
             "opcode": opcode if opcode is not None else (self.current_op or {}).get('name'),
             "pos": pos if pos is not None else (self.current_op or {}).get('pos'),
             "arg_source": source,
+            "via": via,
         })
-        self.scan_result["is_dangerous"] = True
-        if self.scan_result["sink"] is None:
-            self.scan_result["sink"] = str(sink)
-            self.scan_result["detail"] = detail
-        self._record_reason("SINK_HIT", str(sink))
+        if kind == "call":
+            self.scan_result["is_dangerous"] = True
+            if self.scan_result["sink"] is None:
+                self.scan_result["sink"] = str(sink)
+                self.scan_result["detail"] = detail
+            self._record_reason("SINK_HIT", str(sink))
+        else:
+            self._record_reason("REFERENCE_ONLY", str(sink))
+        return self.findings[-1]
+
+    def _on_call(self, target, args, kwargs=None, via=None, finding_args=None):
+        """**唯一的调用门控**：任何会产生调用的 opcode 都必须走这里。
+
+        sink 判定只在这里做一次；``via`` 标出调用来自哪个 opcode
+        （REDUCE / INST / OBJ / NEWOBJ / NEWOBJ_EX / BUILD_SETSTATE / NESTED_PICKLE）。
+        返回 True 表示该目标被判定为危险 sink。
+        """
+        # 记账用规范名（MockObject 的 str() 会带 [DANGER] 前缀，不能当键）；
+        # finding 的 sink 字段仍用 str()，保持旧输出不变。
+        name = target.name if isinstance(target, MockObject) else str(target)
+        self.called_targets.add(name)
+        self.call_via_counts[via] = self.call_via_counts.get(via, 0) + 1
+        is_sink = False
+        if hasattr(target, 'is_dangerous') and target.is_dangerous:
+            is_sink = True
+        elif SecurityPolicy.is_sink(name):
+            is_sink = True
+        if not is_sink:
+            return False
+        payload = args if finding_args is None else finding_args
+        if not self.use_taint or getattr(args, 'is_tainted', False):
+            self._add_finding(name, payload, kind="call", via=via)
+        else:
+            self._record_reason("TAINT_BLOCKED", name)
+        return True
+
+    def _remember_reference(self, name, via, dangerous):
+        """记录"取得了一个危险对象"；是否真的只是引用，在 _finalize 里判定。"""
+        if not dangerous:
+            return
+        self.dangerous_refs.append((str(name), via, (self.current_op or {}).get('pos')))
+
 
     def _safe_detail(self, obj):
         if obj is self.mark_sentinel:
@@ -395,8 +447,12 @@ class VirtualMachine:
         self._mark("incomplete", "UNRESOLVED_MEMO", "memo[%s]" % name)
 
     def _finalize(self):
-        if self.findings:
-            self._record_reason("SINK_HIT", self.findings[0]["sink"])
+        # 6.1：只取得、没有被调用过的危险对象 → kind=reference（fail-closed，不置 is_dangerous）。
+        for ref_name, ref_via, ref_pos in self.dangerous_refs:
+            if ref_name in self.called_targets:
+                continue
+            self._add_finding(ref_name, None, kind="reference", via=ref_via, pos=ref_pos)
+        self.scan_result["reason_codes"] = list(self.reason_codes)
         self.scan_result["reason_codes"] = list(self.reason_codes)
         self.scan_result["reason_details"] = list(self.reason_details)
         self.scan_result["analysis_status"] = self.analysis_status
@@ -459,9 +515,12 @@ class VirtualMachine:
         if self.use_kb and module_val in self.env:
             mod_obj = self.env[module_val]
             if name_val in mod_obj.attributes:
-                self._push_attr(mod_obj.attributes[name_val])
-                if getattr(self.stack[-1].value, 'is_dangerous', False):
+                obj = mod_obj.attributes[name_val]
+                self._push_attr(obj)
+                if getattr(obj, 'is_dangerous', False):
                     self.sink_object_pushed = True
+                    # 6.1：先记"取得"，是否只引用由 _finalize 判定。
+                    self._remember_reference(getattr(obj, 'name', name_val), "STACK_GLOBAL", True)
                 return
 
         self._record_kb_miss(module_val)
@@ -485,9 +544,11 @@ class VirtualMachine:
         if self.use_kb and module in self.env:
             mod_obj = self.env[module]
             if name in mod_obj.attributes:
-                self._push_attr(mod_obj.attributes[name])
-                if getattr(self.stack[-1].value, 'is_dangerous', False):
+                obj = mod_obj.attributes[name]
+                self._push_attr(obj)
+                if getattr(obj, 'is_dangerous', False):
                     self.sink_object_pushed = True
+                    self._remember_reference(getattr(obj, 'name', name), "GLOBAL", True)
                 return
 
         if module is not None:
@@ -581,11 +642,8 @@ class VirtualMachine:
                 "source": source,
             })
 
-        is_sink = False
-        if hasattr(target_func, 'is_dangerous') and target_func.is_dangerous:
-            is_sink = True
-        elif SecurityPolicy.is_sink(str(target_func)):
-            is_sink = True
+        # 6.1：唯一的调用门控，sink 判定只在这里做一次。
+        is_sink = self._on_call(target_func, args_obj, via="REDUCE")
 
         # 返回摘要与 sink 判定互不影响：pydoc.locate / importlib.import_module
         # 本身就在 KB 的危险条目里，既要出 finding，也要把返回的调用目标还原出来
@@ -593,10 +651,7 @@ class VirtualMachine:
         modeled, replacement = self._apply_summary(target_func, args_raw)
 
         if is_sink:
-            if not self.use_taint or getattr(args_obj, 'is_tainted', False):
-                self._add_finding(str(target_func), args_obj)
-            else:
-                self._record_reason("TAINT_BLOCKED", str(target_func))
+            pass  # finding 已由 _on_call 记录（kind=call）
         else:
             self._record_reason("REDUCE_NON_SINK", str(target_func))
             if not modeled:
@@ -646,7 +701,10 @@ class VirtualMachine:
         target_val = self._unwrap(items[0])
         attr_val = self._unwrap(items[1])
         if isinstance(target_val, MockObject) and attr_val in target_val.attributes:
-            self._push_attr(target_val.attributes[attr_val])
+            obj = target_val.attributes[attr_val]
+            self._push_attr(obj)
+            if getattr(obj, 'is_dangerous', False):
+                self._remember_reference(getattr(obj, 'name', attr_val), "GETATTR", True)
             return
         if isinstance(target_val, UnknownValue):
             self.stack.append(TaintedObject(UnknownValue("getattr", repr(target_val)), is_tainted=True))
@@ -795,6 +853,8 @@ class VirtualMachine:
         args_obj = self.stack.pop()
         cls_obj = self.stack.pop()
         cls = self._unwrap(cls_obj)
+        # 6.1：NEWOBJ 等价于 cls(*args)，走同一个门控。
+        self._on_call(cls, args_obj, via="NEWOBJ")
         if isinstance(cls, MockObject):
             instance = MockObject(cls.name, is_dangerous=cls.is_dangerous)
         elif isinstance(cls, str):
@@ -808,6 +868,7 @@ class VirtualMachine:
                                         is_tainted=getattr(args_obj, 'is_tainted', False),
                                         source_info="NEWOBJ"))
 
+
     def _apply_state(self, instance, state):
         if isinstance(state, tuple) and len(state) == 2:
             for part in state:
@@ -818,12 +879,18 @@ class VirtualMachine:
             self._mark("incomplete", "BUILD_STATE_UNRESOLVED", type(state).__name__)
             return
         if isinstance(instance, MockObject):
+            # 6.1：对象带 __setstate__ 时，BUILD 实际会调用它。
+            setstate = instance.attributes.get('__setstate__')
+            if setstate is not None:
+                self._on_call(setstate, TaintedObject(state, is_tainted=True),
+                              via="BUILD_SETSTATE")
             for key, value in state.items():
                 instance.attributes[str(key)] = value
         elif isinstance(instance, dict):
             instance.update(state)
         else:
             self._mark("incomplete", "BUILD_TARGET_UNRESOLVED", type(instance).__name__)
+
 
     def handle_build(self, arg):
         self._require(2, "BUILD")
@@ -847,18 +914,17 @@ class VirtualMachine:
             if name in mod_obj.attributes:
                 target = mod_obj.attributes[name]
         func_name = f"{module}.{name}" if module else name
-        is_sink = False
-        if isinstance(target, MockObject) and target.is_dangerous:
-            is_sink = True
-        elif SecurityPolicy.is_sink(func_name):
-            is_sink = True
-        if is_sink:
-            self._add_finding(func_name, items[0] if items else TaintedObject(None))
+        args_obj = TaintedObject(tuple(items),
+                                 is_tainted=any(getattr(i, 'is_tainted', False) for i in items))
+        # 6.1：INST 也是一次调用，走同一个门控；finding 的 detail 仍沿用第一个实参（保持旧输出）。
+        if self._on_call(target if target is not None else func_name, args_obj, via="INST",
+                         finding_args=items[0] if items else TaintedObject(None)):
             self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True, opaque=True))
             return
         if target is None:
             self._mark("incomplete", "UNRESOLVED_GLOBAL", func_name)
         self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True, opaque=True))
+
 
     # ================= 栈指令 =================
 

@@ -59,7 +59,10 @@ class ReturnSummaryTests(unittest.TestCase):
                     vm, result = scan(case["data"])
                     self.assertFalse(any(c["target"] in ("builtins.eval", "builtins.len")
                                          for c in vm.call_log))
-                    self.assertFalse(any("builtins.eval" in f["sink"] for f in result["findings"]))
+                    # 6.1 起：只持有危险对象会产生 kind="reference" 的 finding（fail-closed），
+                    # 但不应出现 kind="call" 的 finding（真的调用）。原断言已放宽。
+                    self.assertFalse(any("builtins.eval" in f["sink"] and f.get("kind") == "call"
+                                         for f in result["findings"]))
 
     def test_unknown_summary_is_not_resolved(self):
         for name in ("unknown_lookup_reference", "unknown_lookup_called", "unsupported_module_return"):
