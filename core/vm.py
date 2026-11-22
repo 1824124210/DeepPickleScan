@@ -167,6 +167,8 @@ class VirtualMachine:
             'BINBYTES': self.handle_tainted_bytes,
             'SHORT_BINBYTES': self.handle_tainted_bytes,
             'NEWOBJ': self.handle_newobj,
+            'NEWOBJ_EX': self.handle_newobj_ex,
+            'OBJ': self.handle_obj,
             'BUILD': self.handle_build,
             'SETITEM': self.handle_setitem,
             'SETITEMS': self.handle_setitems,
@@ -925,6 +927,47 @@ class VirtualMachine:
             self._mark("incomplete", "UNRESOLVED_GLOBAL", func_name)
         self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True, opaque=True))
 
+
+    def handle_obj(self, arg):
+        """协议 1 的 OBJ：类对象已在栈上（MARK 之下），语义与 INST 一致。
+
+        6.2：与 INST 的唯一区别是目标来自栈而不是 opcode 参数；调用仍走同一个门控。
+        """
+        items = self._pop_mark_items("OBJ")
+        self._require(1, "OBJ")
+        cls_obj = self.stack.pop()
+        target = self._unwrap(cls_obj)
+        func_name = str(target)
+        args_obj = TaintedObject(tuple(items),
+                                 is_tainted=any(getattr(i, 'is_tainted', False) for i in items))
+        if self._on_call(target, args_obj, via="OBJ",
+                         finding_args=items[0] if items else TaintedObject(None)):
+            self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True, opaque=True))
+            return
+        if isinstance(target, UnknownValue):
+            self._mark("incomplete", "UNRESOLVED_GLOBAL", func_name)
+        self.stack.append(TaintedObject(f"Result({func_name})", is_tainted=True, opaque=True))
+
+    def handle_newobj_ex(self, arg):
+        """协议 4 的 NEWOBJ_EX：栈上是 (cls, args, kwargs)，调用 cls(*args, **kwargs)。"""
+        self._require(3, "NEWOBJ_EX")
+        kwargs_obj = self.stack.pop()
+        args_obj = self.stack.pop()
+        cls_obj = self.stack.pop()
+        cls = self._unwrap(cls_obj)
+        self._on_call(cls, args_obj, via="NEWOBJ_EX")
+        if isinstance(cls, MockObject):
+            instance = MockObject(cls.name, is_dangerous=cls.is_dangerous)
+        elif isinstance(cls, str):
+            instance = MockObject(cls)
+        elif isinstance(cls, UnknownValue):
+            instance = UnknownValue("newobj_ex", repr(cls))
+            self._mark("incomplete", "NEWOBJ_UNRESOLVED", repr(cls))
+        else:
+            instance = cls
+        self.stack.append(TaintedObject(instance,
+                                        is_tainted=getattr(args_obj, 'is_tainted', False),
+                                        source_info="NEWOBJ_EX"))
 
     # ================= 栈指令 =================
 
