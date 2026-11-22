@@ -11,9 +11,11 @@ Supported summaries (mode):
 * ``composed`` -- additionally ``importlib.import_module("builtins")`` and
   ``functools.partial(<callable>, *args)`` (positional binding only).
 
-The catalog is built from the same four modelled modules as the prototype
-(``builtins``/``pydoc``/``functools``/``importlib``) so that the knowledge
-available to every mode stays declarative and reviewable.
+The catalog covers **every module the knowledge base models** (not just the
+prototype's four): ``pydoc.locate`` resolves a dotted path against the same
+``env`` the stack machine uses, so ``locate("os.system")`` yields the modelled
+``os.system`` object.  Nothing is imported or called -- the catalog is a plain
+``{dotted path: MockObject}`` map.
 """
 from dataclasses import dataclass
 
@@ -32,15 +34,20 @@ class Bound:
     args: tuple
 
 
-def build_catalog(env):
-    """Map ``"<module>.<attr>"`` -> modelled object for the catalogued modules."""
+def build_catalog(env, modules=None):
+    """Map ``"<module>.<attr>"`` -> modelled object for every modelled module.
+
+    10.1：原来只覆盖 ``CATALOG_MODULES`` 里的四个模块，导致 ``pydoc.locate("os.system")``
+    解析失败（replacement=None -> UNRESOLVED_CALL_TARGET）。locate 在运行时是按点分路径
+    查模块属性的，所以这里应当与 ``env`` 同源。
+    """
     catalog = {}
-    for module in CATALOG_MODULES:
-        mod = env.get(module)
-        if mod is None:
+    items = ((m, env.get(m)) for m in modules) if modules else (env or {}).items()
+    for module, mod in items:
+        if not isinstance(mod, MockObject):
             continue
         for name, obj in mod.attributes.items():
-            catalog[module + "." + name] = obj
+            catalog["%s.%s" % (module, name)] = obj
     return catalog
 
 

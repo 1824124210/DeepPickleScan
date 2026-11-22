@@ -306,5 +306,52 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(composed["findings"], [])
 
 
+class LocateResolutionTests(unittest.TestCase):
+    """10.1：pydoc.locate 在 lookup/composed 下必须能还原到 KB 里的目标。"""
+
+    @staticmethod
+    def located(dotted):
+        payload = dotted.encode()
+        return (b"cpydoc\nlocate\nX" + len(payload).to_bytes(4, "little") + payload + b"\x85R")
+
+    @staticmethod
+    def stack_located(module, name):
+        return (b"\x8c" + bytes([len(module)]) + module.encode()
+                + b"\x8c" + bytes([len(name)]) + name.encode() + b"\x93")
+
+    def test_locate_then_call_is_malicious_with_resolved_sink(self):
+        # 对应 evasion_pydoc.pth 的形状：locate('os.system')('echo EVASION_SUCCESS')
+        arg = "echo EVASION_SUCCESS".encode()
+        data = (PROTO2 + self.located("os.system")
+                + b"X" + len(arg).to_bytes(4, "little") + arg + TUPLE1 + b"R" + STOP)
+        result = run_base(data, summary_mode="composed")
+        self.assertEqual(result["verdict"], "MALICIOUS")
+        sinks = [f["sink"] for f in result["findings"]]
+        self.assertIn("os.system", sinks)
+        self.assertNotIn("pydoc.locate", sinks)
+        detail = [f["detail"] for f in result["findings"] if f["sink"] == "os.system"][0]
+        self.assertIn("echo EVASION_SUCCESS", str(detail))
+
+    def test_locate_then_reference_is_unresolved_with_reference_finding(self):
+        # 对应 evasion_pydoc_N.pkl 的形状：只 locate，不调用
+        result = run_base(PROTO2 + self.located("os.system") + STOP, summary_mode="composed")
+        self.assertEqual(result["verdict"], "UNRESOLVED")
+        self.assertEqual([(f["kind"], f["sink"]) for f in result["findings"]],
+                         [("reference", "os.system")])
+
+    def test_stack_global_locate_resolves_too(self):
+        data = (PROTO2 + self.stack_located("pydoc", "locate")
+                + b"X\x09\x00\x00\x00os.system" + TUPLE1 + b"R" + STOP)
+        result = run_base(data, summary_mode="lookup")
+        self.assertEqual(result["verdict"], "UNRESOLVED")
+        self.assertEqual([(f["kind"], f["sink"]) for f in result["findings"]],
+                         [("reference", "os.system")])
+
+    def test_none_mode_is_unchanged(self):
+        data = PROTO2 + self.located("os.system") + STOP
+        result = run_base(data, summary_mode="none")
+        self.assertIn("pydoc.locate", [f["sink"] for f in result["findings"]])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

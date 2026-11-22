@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 
 from analysis.rules import SecurityPolicy
 from .sim_env import MockObject, init_simulation_env
-from .summaries import build_catalog
+from .summaries import build_catalog, CATALOG_MODULES
 from .vm import VMError, VirtualMachine, unresolvable_call_target
 
 # 状态控制用的私有模块名（与原型 state_model_v1/controls.py 一致）
@@ -96,7 +96,7 @@ def default_knowledge(private_modules=PRIVATE_MODULES, summary_symbols=True):
         "symbols": sorted({c for _, _, c, _ in kb}),
         "bindings": [[m, n, c] for m, n, c, _ in kb],
         "dangerous": sorted({c for _, _, c, d in kb if d or SecurityPolicy.is_sink(c)}),
-        "catalog": sorted(build_catalog(env)),
+        "catalog": sorted(build_catalog(env, CATALOG_MODULES)),
         "private_modules": private_modules,
         "critical_sinks": sorted(SecurityPolicy.CRITICAL_SINKS),
     }
