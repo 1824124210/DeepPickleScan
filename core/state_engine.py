@@ -48,6 +48,7 @@ class Node:
     target: object = None
     args: tuple = ()
     unknown: bool = False
+    depth: int = 0
 
 
 @dataclass(frozen=True)
@@ -104,10 +105,11 @@ def default_knowledge(private_modules=PRIVATE_MODULES, summary_symbols=True):
 class StateVM(VirtualMachine):
     """对象身份 / 模块槽位敏感的状态机（独立引擎，不改 base 值模型）。"""
 
-    def __init__(self, knowledge, mode="state"):
+    def __init__(self, knowledge, mode="state", limits=None):
         if mode not in STATE_MODES:
             raise ValueError("mode must be one of %r" % (STATE_MODES,))
-        super().__init__(use_kb=True, use_taint=False, timeout_s=5, summary_mode="none")
+        super().__init__(use_kb=True, use_taint=False, timeout_s=5, summary_mode="none",
+                         limits=limits)
         self.mode = mode
         self.calls = []
         self.reads = []
@@ -125,9 +127,41 @@ class StateVM(VirtualMachine):
         self.risk = set(knowledge["dangerous"])
         self.catalog = set(knowledge["catalog"])
         self.registry_valid = True
+        self._depths = {}          # id(裸 tuple/list) -> 嵌套层数
         # dispatch 表改名（C3）：不与父类的 dispatch_table 同名。
         self.state_dispatch = {name: (lambda arg, _n=name: self.transfer(_n, arg))
                                for name in SUPPORTED_OPCODES}
+
+    # ---------------- 资源上限：容器嵌套深度 ----------------
+
+    def _depth_of(self, obj):
+        if isinstance(obj, Node):
+            return obj.depth
+        return self._depths.get(id(obj), 0)
+
+    def _track_items(self, items):
+        """累加元素数、算出嵌套层数并写回（与 base 引擎的 _count_items 同一套上限）。"""
+        depth = 0
+        for item in items:
+            d = self._depth_of(item)
+            if d > depth:
+                depth = d
+        depth += 1
+        self.item_count += len(items)
+        if depth > self.max_depth_seen:
+            self.max_depth_seen = depth
+        if self.item_count > self.limits["max_total_items"]:
+            self._resource_limit("max_total_items")
+        if depth > self.limits["max_container_nesting"]:
+            self._resource_limit("max_container_nesting")
+        return depth
+
+    def _annotate(self, value, depth):
+        if isinstance(value, Node):
+            value.depth = depth
+        else:
+            self._depths[id(value)] = depth
+        return value
 
     # ---------------- 状态与失败 ----------------
 
@@ -266,21 +300,24 @@ class StateVM(VirtualMachine):
             i = len(s) - 1 - s[::-1].index(self.mark_sentinel)
             vals = tuple(s[i + 1:])
             del s[i:]
-            s.append(vals)
+            s.append(self._annotate(vals, self._track_items(vals)))
         elif n == "EMPTY_TUPLE":
             s.append(())
         elif n in ("TUPLE1", "TUPLE2", "TUPLE3"):
             k = int(n[-1])
             vals = tuple(s[-k:])
             del s[-k:]
-            s.append(vals)
+            s.append(self._annotate(vals, self._track_items(vals)))
         elif n == "EMPTY_DICT":
             self.seq += 1
-            s.append(Node("dict", "d" + str(self.seq)))
+            s.append(Node("dict", "d" + str(self.seq),
+                          depth=self._track_items(())))
         elif n == "SETITEM":
             val = s.pop()
             key = s.pop()
             self.put_item(s[-1], key, val)
+            if isinstance(s[-1], Node):
+                self._track_items((key, val))
         elif n == "SETITEMS":
             i = len(s) - 1 - s[::-1].index(self.mark_sentinel)
             pairs = s[i + 1:]
@@ -325,6 +362,10 @@ class StateVM(VirtualMachine):
         if self.timeout_s:
             self.deadline = time.monotonic() + self.timeout_s
         for op in ops:
+            self.op_count += 1
+            if self.op_count > self.limits["max_ops"]:
+                self._resource_limit("max_ops")
+                break
             if self.deadline is not None and time.monotonic() > self.deadline:
                 self._mark("timeout", "TIMEOUT", "per-file timeout reached")
                 self.stopped_early = True
@@ -351,6 +392,11 @@ class StateVM(VirtualMachine):
             self.op_history.append(name)
             self.stack_trace.append({"opcode": name, "arg": op.get("arg"),
                                      "before_stack": before, "after_stack": after})
+            if len(self.stack) > self.max_stack_seen:
+                self.max_stack_seen = len(self.stack)
+            if not self.stopped_early and self._check_limits():
+                self.op_history.append("LIMIT:" + self.limit_hits[-1]["limit"])
+                break
             if self.stopped_early:
                 break
         self._finalize()

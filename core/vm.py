@@ -40,6 +40,23 @@ class TaintedObject:
         return f"{tag} {val_str}"
 
 
+# 6.3 资源上限默认值。取值依据见 A2_run_20261123_01/limits_defaults.md：
+# 目标是在不放走正常 torch 模型（state_dict 打包，通常 < 5 万 opcode、栈深 < 200、
+# memo < 5 万条、容器 < 10 层）的前提下，拦住"指数级增长的 opcode/栈/容器"炸弹。
+DEFAULT_LIMITS = {
+    "max_ops": 500000,
+    "max_stack_depth": 10000,
+    "max_container_nesting": 64,
+    "max_memo_entries": 500000,
+    "max_total_items": 5000000,
+    "max_nested_pickle_depth": 2,
+}
+
+# 允许"嵌套 pickle 递归"的目标（只做静态解析，不加载）
+NESTED_PICKLE_TARGETS = ("pickle.loads", "_pickle.loads", "cPickle.loads",
+                         "pickle.load", "_pickle.load")
+
+
 def unresolvable_call_target(obj, extra_probe=None):
     """True when a REDUCE target cannot be pinned to a concrete object (a4b rule).
 
@@ -63,7 +80,8 @@ def unresolvable_call_target(obj, extra_probe=None):
 class VirtualMachine:
     _STATUS_ORDER = {"complete": 0, "incomplete": 1, "invalid": 2, "error": 3, "timeout": 4}
 
-    def __init__(self, use_kb=True, use_taint=False, timeout_s=None, summary_mode="none"):
+    def __init__(self, use_kb=True, use_taint=False, timeout_s=None, summary_mode="none",
+                 limits=None):
         if summary_mode not in SUMMARY_MODES:
             raise ValueError("summary_mode must be one of %r" % (SUMMARY_MODES,))
         self.stack = []
@@ -116,6 +134,20 @@ class VirtualMachine:
         self.current_op = None
 
         # 显式未解决项：只有被证明解决时才解除；诊断历史单独保存
+        # 6.3 资源上限（None 表示用默认值；可传 dict 覆盖任意项）
+        self.limits = dict(DEFAULT_LIMITS)
+        if limits:
+            unknown = set(limits) - set(DEFAULT_LIMITS)
+            if unknown:
+                raise ValueError("unknown limits: %r" % (sorted(unknown),))
+            self.limits.update(limits)
+        self.op_count = 0
+        self.item_count = 0
+        self.nested_depth = 0
+        self.max_stack_seen = 0
+        self.max_depth_seen = 0
+        self.limit_hits = []
+
         self.pending_unknowns = {}
         self.resolved_unknowns = []
         self.resolved_reason_codes = []
@@ -190,6 +222,10 @@ class VirtualMachine:
             self.deadline = time.monotonic() + self.timeout_s
 
         for op in ops:
+            self.op_count += 1
+            if self.op_count > self.limits["max_ops"]:
+                self._resource_limit("max_ops")
+                break
             if self.deadline is not None and time.monotonic() > self.deadline:
                 self._mark("timeout", "TIMEOUT", "per-file timeout reached")
                 self.stopped_early = True
@@ -220,6 +256,11 @@ class VirtualMachine:
                 "after_stack": after_stack,
             })
 
+            if len(self.stack) > self.max_stack_seen:
+                self.max_stack_seen = len(self.stack)
+            if not self.stopped_early and self._check_limits():
+                self.op_history.append("LIMIT:" + self.limit_hits[-1]["limit"])
+                break
             if self.stopped_early:
                 break
 
@@ -294,6 +335,53 @@ class VirtualMachine:
         self._recompute_status()
         return True
 
+    def _resource_limit(self, name):
+        """超限：记 reason_code 与触发时的计数/偏移，立即停止，状态 incomplete。"""
+        op = self.current_op or {}
+        detail = ("limit=%s=%s op_count=%d stack_depth=%d memo=%d items=%d depth=%d "
+                  "nested=%d opcode=%s pos=%s"
+                  % (name, self.limits.get(name), self.op_count, len(self.stack), len(self.memo),
+                     self.item_count, self.max_depth_seen, self.nested_depth,
+                     op.get("name"), op.get("pos")))
+        self.limit_hits.append({"limit": name, "detail": detail,
+                                "opcode": op.get("name"), "pos": op.get("pos"),
+                                "counts": {"ops": self.op_count, "stack": len(self.stack),
+                                           "memo": len(self.memo), "items": self.item_count,
+                                           "depth": self.max_depth_seen,
+                                           "nested": self.nested_depth}})
+        self._mark("incomplete", "RESOURCE_LIMIT_" + name.upper(), detail)
+        self.stopped_early = True
+        return True
+
+    def _check_limits(self):
+        """在每条 opcode 之后调用；返回 True 表示已触发上限并停止。"""
+        if len(self.stack) > self.limits["max_stack_depth"]:
+            return self._resource_limit("max_stack_depth")
+        if len(self.memo) > self.limits["max_memo_entries"]:
+            return self._resource_limit("max_memo_entries")
+        return False
+
+    def _count_items(self, n_items, depth=None):
+        """累加元素计数并检查容器嵌套；返回容器自身的 depth。"""
+        self.item_count += n_items
+        depth = 1 if depth is None else depth
+        if depth > self.max_depth_seen:
+            self.max_depth_seen = depth
+        if self.item_count > self.limits["max_total_items"]:
+            self._resource_limit("max_total_items")
+        if depth > self.limits["max_container_nesting"]:
+            self._resource_limit("max_container_nesting")
+        return depth
+
+    @staticmethod
+    def _items_depth(items):
+        depth = 0
+        for item in items:
+            d = getattr(item, 'depth', 0)
+            if d > depth:
+                depth = d
+        return depth + 1
+
     def _add_finding(self, sink, args, opcode=None, pos=None, kind="call", via=None):
         """记录一个危险目标。
 
@@ -343,6 +431,7 @@ class VirtualMachine:
         elif SecurityPolicy.is_sink(name):
             is_sink = True
         if not is_sink:
+            self._probe_nested_pickle(target, args, via=via)
             return False
         payload = args if finding_args is None else finding_args
         if not self.use_taint or getattr(args, 'is_tainted', False):
@@ -350,6 +439,48 @@ class VirtualMachine:
         else:
             self._record_reason("TAINT_BLOCKED", name)
         return True
+
+    def _probe_nested_pickle(self, target, args, via=None):
+        """对 pickle.loads 家族做**静态**的嵌套解析（不加载），受嵌套深度上限约束。
+
+        超过 ``max_nested_pickle_depth`` 时报 RESOURCE_LIMIT_NESTED_PICKLE_DEPTH。
+        """
+        name = str(target)
+        if name not in NESTED_PICKLE_TARGETS:
+            return
+        payload = self._unwrap(args)
+        if not isinstance(payload, (bytes, bytearray)):
+            return
+        if self.nested_depth >= self.limits["max_nested_pickle_depth"]:
+            self._resource_limit("max_nested_pickle_depth")
+            return
+        from .parser import PickleParser
+        import io as _io
+        parser = PickleParser(_io.BytesIO(bytes(payload)))
+        if not parser.parse():
+            self._mark("incomplete", "NESTED_PICKLE_UNPARSED", parser.parse_error)
+            return
+        inner = VirtualMachine(use_kb=self.use_kb, use_taint=self.use_taint,
+                               timeout_s=None, summary_mode=self.summary_mode,
+                               limits=self.limits)
+        inner.nested_depth = self.nested_depth + 1
+        res = inner.run(parser.ops)
+        self.item_count += inner.item_count
+        self.op_count += inner.op_count
+        if inner.limit_hits:
+            for hit in inner.limit_hits:
+                self.limit_hits.append(hit)
+            self.stopped_early = True
+            self._mark("incomplete", "RESOURCE_LIMIT_MAX_NESTED_PICKLE_DEPTH",
+                       "inner hit %s" % inner.limit_hits[-1]["limit"])
+            return
+        for finding in res.get("findings", []):
+            self.findings.append(dict(finding, via="NESTED_PICKLE"))
+            if finding.get("kind") == "call":
+                self.scan_result["is_dangerous"] = True
+        if res.get("analysis_status") != "complete":
+            self._mark("incomplete", "NESTED_PICKLE_INCOMPLETE",
+                       "inner status=%s" % res.get("analysis_status"))
 
     def _remember_reference(self, name, via, dangerous):
         """记录"取得了一个危险对象"；是否真的只是引用，在 _finalize 里判定。"""
@@ -718,13 +849,19 @@ class VirtualMachine:
     # ================= 容器与对象 =================
 
     def handle_empty_dict(self, arg):
-        self.stack.append(TaintedObject({}, is_tainted=False))
+        self.stack.append(TaintedObject({}, is_tainted=False,
+                                        depth=self._count_items(0, 1)))
+
 
     def handle_empty_list(self, arg):
-        self.stack.append(TaintedObject([], is_tainted=False))
+        self.stack.append(TaintedObject([], is_tainted=False,
+                                        depth=self._count_items(0, 1)))
+
 
     def handle_empty_tuple(self, arg):
-        self.stack.append(TaintedObject((), is_tainted=False))
+        self.stack.append(TaintedObject((), is_tainted=False,
+                                        depth=self._count_items(0, 1)))
+
 
     def handle_newtrue(self, arg):
         self.stack.append(TaintedObject(True, is_tainted=False))
@@ -767,7 +904,10 @@ class VirtualMachine:
         value.append(item)
         if getattr(item, 'is_tainted', False):
             container.is_tainted = True
+        container.depth = self._count_items(1, max(getattr(container, 'depth', 0),
+                                                   getattr(item, 'depth', 0) + 1))
         self.stack.append(container)
+
 
     def _mark_index(self, where):
         if not self._has_mark():
@@ -793,7 +933,10 @@ class VirtualMachine:
         value.extend(items)
         if any(getattr(i, 'is_tainted', False) for i in items):
             container.is_tainted = True
+        container.depth = self._count_items(len(items), max(getattr(container, 'depth', 0),
+                                                           self._items_depth(items)))
         self.stack = self.stack[:index - 1] + [container]
+
 
     def handle_setitem(self, arg):
         self._require(3, "SETITEM")
@@ -819,7 +962,10 @@ class VirtualMachine:
         mapping[key] = val_obj
         if getattr(val_obj, 'is_tainted', False):
             container.is_tainted = True
+        container.depth = self._count_items(1, max(getattr(container, 'depth', 0),
+                                                   getattr(val_obj, 'depth', 0) + 1))
         self.stack.append(container)
+
 
     def handle_setitems(self, arg):
         index = self._mark_index("SETITEMS")
@@ -848,7 +994,10 @@ class VirtualMachine:
             mapping[key] = value
             if getattr(value, 'is_tainted', False):
                 container.is_tainted = True
+        container.depth = self._count_items(len(items), max(getattr(container, 'depth', 0),
+                                                           self._items_depth(items)))
         self.stack = self.stack[:index - 1] + [container]
+
 
     def handle_newobj(self, arg):
         self._require(2, "NEWOBJ")
@@ -992,7 +1141,9 @@ class VirtualMachine:
     def handle_tuple_variable(self, arg):
         items = self._pop_mark_items("TUPLE")
         is_tainted = any(getattr(i, 'is_tainted', False) for i in items)
-        self.stack.append(TaintedObject(tuple(items), is_tainted=is_tainted))
+        depth = self._count_items(len(items), self._items_depth(items))
+        self.stack.append(TaintedObject(tuple(items), is_tainted=is_tainted, depth=depth))
+
 
     def handle_tuple_fixed(self, count):
         self._require(count, "TUPLE%d" % count)
@@ -1004,12 +1155,18 @@ class VirtualMachine:
                 if getattr(i, 'is_tainted', False):
                     source = getattr(i, 'source_info', 'Unknown')
                     break
-        self.stack.append(TaintedObject(tuple(items), is_tainted=is_tainted, source_info=source))
+        depth = self._count_items(len(items), self._items_depth(items))
+        self.stack.append(TaintedObject(tuple(items), is_tainted=is_tainted, source_info=source,
+                                        depth=depth))
+
 
     def handle_list(self, arg):
         items = self._pop_mark_items("LIST")
+        depth = self._count_items(len(items), self._items_depth(items))
         self.stack.append(TaintedObject(list(items),
-                                        is_tainted=any(getattr(i, 'is_tainted', False) for i in items)))
+                                        is_tainted=any(getattr(i, 'is_tainted', False) for i in items),
+                                        depth=depth))
+
 
     def handle_dict(self, arg):
         index = self._mark_index("DICT")
@@ -1024,8 +1181,10 @@ class VirtualMachine:
             except TypeError:
                 raise VMError("DICT key is unhashable: %r" % (type(key).__name__,))
             mapping[key] = items[cursor + 1]
+        depth = self._count_items(len(items), self._items_depth(items))
         self.stack = self.stack[:index]
-        self.stack.append(TaintedObject(mapping, is_tainted=False))
+        self.stack.append(TaintedObject(mapping, is_tainted=False, depth=depth))
+
 
     def handle_stop(self, arg):
         pass
