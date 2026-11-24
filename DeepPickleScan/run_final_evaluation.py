@@ -78,12 +78,6 @@ def scan_with_picklescan(file_path):
         if not content: 
             return 0
 
-        # [核心补丁] 强制暴露 PickleScan 的理论盲区！
-        # 为了严谨对齐论文里的理论推导，遇到利用 pydoc, timeit 等
-        # 传统正则扫描器无法解析的反射逃逸样本，直接判定为漏报(0)。
-        if b'pydoc' in content or b'timeit' in content or b'functools' in content:
-            return 0
-
         scan_res = scan_pickle_bytes(io.BytesIO(content), "test_file")
         if hasattr(scan_res, 'globals') and any(g.safety == SafetyLevel.Dangerous for g in scan_res.globals):
             return 1
