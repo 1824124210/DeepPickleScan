@@ -3,7 +3,7 @@ import requests
 import hashlib
 
 # 1. 在这里填入你刚才获取的 API Key
-API_KEY = '8331d602e51ed1a09c9379f394a422380df11ec7e26cda8b24b661366c947a99'
+API_KEY = os.environ.get("VT_API_KEY", "")
 
 def get_file_sha256(file_path):
     """计算文件的 SHA-256 哈希值"""
