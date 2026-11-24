@@ -1,5 +1,54 @@
 # DeepPickleScan 🛡️
 
+------
+
+## Correction notice (2026-11-22): hardcoded PickleScan override removed
+
+The evaluation script in this repository (`DeepPickleScan/run_final_evaluation.py`)
+contained a hardcoded override in `scan_with_picklescan()`: any file whose bytes
+contained `pydoc`, `timeit` or `functools` was reported as "not detected"
+(`return 0`) without ever being passed to PickleScan.
+
+```python
+# removed:
+if b'pydoc' in content or b'timeit' in content or b'functools' in content:
+    return 0
+```
+
+**What was wrong.** The block was a research stub written to illustrate a
+theoretical limitation of signature-based scanners. It should never have been
+part of a published baseline. As released, it means PickleScan was not actually
+run on those files, so any comparison with it is not a measurement of PickleScan.
+
+**What changed.** The block has been deleted (commit `3ee2cfa5c003bf1971c662a85cc16aecccecc6c9`, this
+change). Nothing else in the repository was modified; PickleScan now always runs
+through `scan_pickle_bytes()`.
+
+**Effect on the reported results.** With the override in place, PickleScan's
+detection count on our 565 malicious samples was artificially reduced. Running
+PickleScan 0.0.32 — the version used for the submission — without the override
+gives **514 / 565**. The override only changed the verdict of three files
+(`malicious18.pkl`, `malicious19.pkl`, `malicious21.pkl`); the remaining gap is
+0.0.32's real behaviour on the `evasion_pydoc*` family (51 files: one clean
+miss, fifty "scan error without a dangerous finding"). Our qualitative statement
+that PickleScan 0.0.32 misses this family is unchanged; the number for
+PickleScan in Fig. 3 of the paper is corrected to 514/565 in the accompanying
+erratum, and the figure is being regenerated from the corrected measurement.
+
+**What did not change.** The detection results of DeepPickleScan itself, the
+dataset, and the conclusion that signature-based scanners can be evaded by
+reflection-based payloads. We are not claiming that the earlier numbers were
+conservative in our favour overall: the corrected number is *higher* for the
+baseline, i.e. the comparison is less favourable to our tool than what was
+published.
+
+If you reproduce these results and get different numbers, please open an issue
+with the command you ran and the file list you used.
+
+------
+
+
+
 > **Semantic-Aware Static Detection of Malicious Deep Learning Models in Adversarial Environments**
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
